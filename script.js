@@ -17,6 +17,7 @@ const popupOk = document.getElementById('popup-ok');
 const popupFechar = document.getElementById('popup-fechar');
 const botaoIniciar = document.getElementById('botao-iniciar');
 const menuIniciar = document.getElementById('menu-iniciar');
+const botaoSair = document.getElementById('botao-sair');
 
 const menuProgramas = document.getElementById('menu-programas');
 const menuNomeUsuario = document.getElementById('menu-nome-usuario');
@@ -384,6 +385,23 @@ telaDesktop.addEventListener('click', () => {
     desselecionarIcones();
     menuIniciar.classList.add('escondido');
 });
+
+function sair() {
+    menuIniciar.classList.add('escondido');
+
+    [...botoesBarra.keys()].forEach(fecharJanela);
+
+    janelaTopo = null;
+    contadorJanelas = 0;
+
+    desselecionarIcones();
+    telaDesktop.classList.add('escondido');
+    telaLogin.classList.remove('escondido');
+    inputNome.focus();
+    inputNome.select();
+}
+
+botaoSair.addEventListener('click', sair);
 
 tornarArrastavel(popup);
 
