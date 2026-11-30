@@ -110,14 +110,17 @@ function entrar() {
         return;
     }
 
+    try {
+        localStorage.setItem('nome', nomeDigitado);
+    } catch (erro) {
+    }
+
     nomeUsuarioSpan.textContent = nomeDigitado;
+    menuNomeUsuario.textContent = nomeDigitado;
     fecharAviso();
     telaLogin.classList.add('escondido');
     telaDesktop.classList.remove('escondido');
     tocarSom('login');
-
-    nomeUsuarioSpan.textContent = nomeDigitado;
-    menuNomeUsuario.textContent = nomeDigitado;
 }
 
 botaoEntrar.addEventListener('click', entrar);
@@ -445,3 +448,10 @@ function montarPlayer(corpo) {
     };
 }
 
+try {
+    const nomeSalvo = localStorage.getItem('nome');
+    if (nomeSalvo) {
+        inputNome.value = nomeSalvo.slice(0, TAMANHO_MAXIMO_NOME);
+    }
+} catch (erro) {
+}
