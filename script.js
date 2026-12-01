@@ -24,6 +24,10 @@ const menuNomeUsuario = document.getElementById('menu-nome-usuario');
 
 const TAMANHO_MAXIMO_NOME = 20;
 
+const TIPOS_IMAGEM = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const TAMANHO_MAXIMO_ARQUIVO = 10 * 1024 * 1024;
+const LADO_MAXIMO_IMAGEM = 800;
+
 const areaIcones = document.getElementById('area-icones');
 
 const programas = [
@@ -56,6 +60,13 @@ const programas = [
     icone: '🎵',
     nome: 'Player de Música',
     montar: montarPlayer
+    },
+    {
+    id: 'editor',
+    icone: '🖼️',
+    nome: 'Editor de Fotos',
+    largura: 560,
+    montar: montarEditor
     }
 ];
 
@@ -320,6 +331,10 @@ function abrirJanela(programa) {
     janela.className = 'janela';
     janela.dataset.programaId = programa.id;
 
+    if (programa.largura) {
+    janela.style.width = `${programa.largura}px`;
+}
+
     const barra = document.createElement('div');
     barra.className = 'janela-titulo';
 
@@ -472,4 +487,97 @@ try {
         inputNome.value = nomeSalvo.slice(0, TAMANHO_MAXIMO_NOME);
     }
 } catch (erro) {
+}
+
+function montarEditor(corpo) {
+    const ferramentas = document.createElement('div');
+    ferramentas.className = 'editor-ferramentas';
+
+    const inputArquivo = document.createElement('input');
+    inputArquivo.type = 'file';
+    inputArquivo.accept = TIPOS_IMAGEM.join(',');
+    inputArquivo.className = 'escondido';
+
+    const botaoAbrir = document.createElement('button');
+    botaoAbrir.textContent = 'Abrir imagem...';
+
+    const botaoSalvar = document.createElement('button');
+    botaoSalvar.textContent = 'Salvar';
+    botaoSalvar.disabled = true;
+
+    ferramentas.append(botaoAbrir, botaoSalvar, inputArquivo);
+
+    const area = document.createElement('div');
+    area.className = 'editor-area';
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'editor-canvas';
+    canvas.width = 400;
+    canvas.height = 300;
+    const ctx = canvas.getContext('2d');
+
+    function desenharVazio() {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#808080';
+        ctx.font = '16px Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Nenhuma imagem aberta', canvas.width / 2, canvas.height / 2);
+    }
+
+    function carregarImagem(arquivo) {
+        if (!TIPOS_IMAGEM.includes(arquivo.type)) {
+            mostrarAviso('Formato não suportado. Use PNG, JPG, WEBP ou GIF.');
+            return;
+        }
+        if (arquivo.size > TAMANHO_MAXIMO_ARQUIVO) {
+            mostrarAviso('A imagem é grande demais. O limite é de 10 MB.');
+            return;
+        }
+
+        const url = URL.createObjectURL(arquivo);
+        const imagem = new Image();
+
+        imagem.onload = () => {
+            URL.revokeObjectURL(url);
+            const escala = Math.min(1, LADO_MAXIMO_IMAGEM / Math.max(imagem.width, imagem.height));
+            canvas.width = Math.round(imagem.width * escala);
+            canvas.height = Math.round(imagem.height * escala);
+            ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+            botaoSalvar.disabled = false;
+        };
+
+        imagem.onerror = () => {
+            URL.revokeObjectURL(url);
+            mostrarAviso('Não foi possível abrir essa imagem.');
+        };
+
+        imagem.src = url;
+    }
+
+    botaoAbrir.addEventListener('click', () => inputArquivo.click());
+
+    inputArquivo.addEventListener('change', () => {
+        const arquivo = inputArquivo.files[0];
+        if (arquivo) carregarImagem(arquivo);
+        inputArquivo.value = '';
+    });
+
+    botaoSalvar.addEventListener('click', () => {
+        canvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'minha-foto-retro.png';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, 'image/png');
+    });
+
+    desenharVazio();
+    area.appendChild(canvas);
+    corpo.append(ferramentas, area);
+
+    return null;
 }
