@@ -94,6 +94,43 @@ function tocarSom(nome) {
     som.play().catch(() => {});
 }
 
+const FILTROS = [
+    { id: 'nenhum', nome: 'Original' },
+    { id: 'sepia', nome: 'Sépia antiga', css: 'sepia(0.85) contrast(1.1) brightness(0.95)' },
+    { id: 'estourado', nome: 'Estourado', css: 'contrast(1.8) saturate(2.2) brightness(1.1)' },
+    { id: 'pb', nome: 'Preto e branco', css: 'grayscale(1) contrast(1.3)' },
+    {
+        id: 'descartavel',
+        nome: 'Câmera descartável',
+        css: 'contrast(1.25) saturate(1.5) sepia(0.2) brightness(1.05)',
+        pixels: (dados) => granulado(dados, 45)
+    },
+    {
+        id: 'bits',
+        nome: '8 bits',
+        css: 'contrast(1.2) saturate(1.5)',
+        pixels: (dados) => posterizar(dados, 4)
+    }
+];
+
+function granulado(dados, intensidade) {
+    for (let i = 0; i < dados.length; i += 4) {
+        const ruido = (Math.random() - 0.5) * intensidade;
+        dados[i] += ruido;
+        dados[i + 1] += ruido;
+        dados[i + 2] += ruido;
+    }
+}
+
+function posterizar(dados, niveis) {
+    const passo = 255 / (niveis - 1);
+    for (let i = 0; i < dados.length; i += 4) {
+        dados[i] = Math.round(dados[i] / passo) * passo;
+        dados[i + 1] = Math.round(dados[i + 1] / passo) * passo;
+        dados[i + 2] = Math.round(dados[i + 2] / passo) * passo;
+    }
+}
+
 let zTopo = 1;
 let janelaTopo = null;
 
@@ -508,7 +545,17 @@ function montarEditor(corpo) {
     botaoSalvar.textContent = 'Salvar';
     botaoSalvar.disabled = true;
 
-    ferramentas.append(botaoAbrir, botaoSalvar, inputArquivo);
+    const seletor = document.createElement('select');
+    FILTROS.forEach((filtro) => {
+        const opcao = document.createElement('option');
+        opcao.value = filtro.id;
+        opcao.textContent = filtro.nome;
+        seletor.appendChild(opcao);
+    });
+    seletor.disabled = true;
+
+    ferramentas.append(botaoAbrir, botaoSalvar, seletor, inputArquivo);
+    seletor.addEventListener('change', () => aplicarFiltro(seletor.value));
 
     const area = document.createElement('div');
     area.className = 'editor-area';
@@ -518,6 +565,8 @@ function montarEditor(corpo) {
     canvas.width = 400;
     canvas.height = 300;
     const ctx = canvas.getContext('2d');
+    const original = document.createElement('canvas');
+    const ctxOriginal = original.getContext('2d');
 
     function desenharVazio() {
         ctx.fillStyle = '#ffffff';
@@ -527,6 +576,22 @@ function montarEditor(corpo) {
         ctx.textAlign = 'center';
         ctx.fillText('Nenhuma imagem aberta', canvas.width / 2, canvas.height / 2);
     }
+
+    function aplicarFiltro(id) {
+    const filtro = FILTROS.find((f) => f.id === id);
+    if (!filtro) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.filter = filtro.css || 'none';
+    ctx.drawImage(original, 0, 0);
+    ctx.filter = 'none';
+
+    if (filtro.pixels) {
+        const imagemDados = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        filtro.pixels(imagemDados.data);
+        ctx.putImageData(imagemDados, 0, 0);
+    }
+}
 
     function carregarImagem(arquivo) {
         if (!TIPOS_IMAGEM.includes(arquivo.type)) {
@@ -546,9 +611,16 @@ function montarEditor(corpo) {
             const escala = Math.min(1, LADO_MAXIMO_IMAGEM / Math.max(imagem.width, imagem.height));
             canvas.width = Math.round(imagem.width * escala);
             canvas.height = Math.round(imagem.height * escala);
-            ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+
+            original.width = canvas.width;
+            original.height = canvas.height;
+            ctxOriginal.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+
+            seletor.value = 'nenhum';
+            aplicarFiltro('nenhum');
             botaoSalvar.disabled = false;
-        };
+            seletor.disabled = false;
+    };
 
         imagem.onerror = () => {
             URL.revokeObjectURL(url);
