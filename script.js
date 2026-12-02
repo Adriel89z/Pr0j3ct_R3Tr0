@@ -489,6 +489,9 @@ try {
 } catch (erro) {
 }
 
+window.addEventListener('dragover', (evento) => evento.preventDefault());
+window.addEventListener('drop', (evento) => evento.preventDefault());
+
 function montarEditor(corpo) {
     const ferramentas = document.createElement('div');
     ferramentas.className = 'editor-ferramentas';
@@ -563,6 +566,29 @@ function montarEditor(corpo) {
         inputArquivo.value = '';
     });
 
+        area.addEventListener('dragenter', (evento) => {
+        evento.preventDefault();
+        area.classList.add('arrastando');
+    });
+
+    area.addEventListener('dragover', (evento) => {
+        evento.preventDefault();
+    });
+
+    area.addEventListener('dragleave', (evento) => {
+        if (!area.contains(evento.relatedTarget)) {
+            area.classList.remove('arrastando');
+        }
+    });
+
+    area.addEventListener('drop', (evento) => {
+        evento.preventDefault();
+        area.classList.remove('arrastando');
+
+        const arquivo = evento.dataTransfer.files[0];
+        if (arquivo) carregarImagem(arquivo);
+    });
+
     botaoSalvar.addEventListener('click', () => {
         canvas.toBlob((blob) => {
             if (!blob) return;
@@ -581,3 +607,4 @@ function montarEditor(corpo) {
 
     return null;
 }
+
