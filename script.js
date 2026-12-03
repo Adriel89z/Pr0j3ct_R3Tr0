@@ -110,8 +110,172 @@ const FILTROS = [
         nome: '8 bits',
         css: 'contrast(1.2) saturate(1.5)',
         pixels: (dados) => posterizar(dados, 4)
+    },
+    { 
+    id: 'negativo_px', 
+    nome: 'Negativo', 
+    pixels: (dados) => {
+        for (let i = 0; i < dados.length; i += 4) {
+            dados[i]     = 255 - dados[i];
+            dados[i + 1] = 255 - dados[i + 1];
+            dados[i + 2] = 255 - dados[i + 2];
+        }
+    }
+    },
+    {
+    id: 'vhs',
+    nome: 'Fita VHS',
+    css: 'saturate(1.7) contrast(1.2) sepia(0.25) hue-rotate(-10deg)',
+    pixels: (dados, largura) => efeitoVHS(dados, largura)
     }
 ];
+
+const MOLDURAS = [
+    { id: 'nenhuma', nome: 'Sem moldura' },
+    { id: 'janela', nome: 'Janela do Windows', desenhar: molduraJanela },
+    { id: 'erro', nome: 'Caixa de aviso', desenhar: molduraAviso }
+];
+
+function botaoDeJanela(c, x, y, simbolo) {
+    const vermelho = simbolo === 'X';
+    const grad = c.createLinearGradient(x, y, x + 22, y + 22);
+    grad.addColorStop(0, vermelho ? '#e8886f' : '#5a8cf5');
+    grad.addColorStop(1, vermelho ? '#c8381a' : '#2a5bd7');
+    c.fillStyle = grad;
+    c.fillRect(x, y, 22, 22);
+    c.strokeStyle = 'white';
+    c.lineWidth = 1;
+    c.strokeRect(x + 0.5, y + 0.5, 21, 21);
+
+    c.fillStyle = 'white';
+    c.font = 'bold 14px Tahoma, Verdana, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(simbolo, x + 11, y + 12);
+}
+
+function desenharBarraTitulo(c, largura, titulo, simbolos) {
+    const grad = c.createLinearGradient(0, 0, 0, 30);
+    grad.addColorStop(0, '#0997ff');
+    grad.addColorStop(0.1, '#0053ee');
+    grad.addColorStop(0.8, '#0050ee');
+    grad.addColorStop(1, '#0066ff');
+    c.fillStyle = grad;
+    c.fillRect(0, 0, largura, 30);
+
+    c.fillStyle = 'white';
+    c.font = 'bold 14px Tahoma, Verdana, sans-serif';
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText(titulo, 10, 15);
+
+    let x = largura - 6;
+    [...simbolos].reverse().forEach((simbolo) => {
+        x -= 22;
+        botaoDeJanela(c, x, 4, simbolo);
+        x -= 2;
+    });
+}
+
+function molduraJanela(foto, destino) {
+    const borda = 4;
+    const barra = 30;
+
+    destino.width = foto.width + borda * 2;
+    destino.height = foto.height + barra + borda;
+    const c = destino.getContext('2d');
+
+    c.fillStyle = '#0831d9';
+    c.fillRect(0, 0, destino.width, destino.height);
+    desenharBarraTitulo(c, destino.width, 'Minha foto - Visualizador', ['_', '□', 'X']);
+    c.drawImage(foto, borda, barra);
+}
+
+function molduraAviso(foto, destino) {
+    const borda = 4;
+    const barra = 30;
+    const margem = 12;
+    const rodape = 83;
+
+    destino.width = foto.width + (borda + margem) * 2;
+    destino.height = barra + margem + foto.height + rodape + borda;
+    const c = destino.getContext('2d');
+
+    c.fillStyle = '#0831d9';
+    c.fillRect(0, 0, destino.width, destino.height);
+    c.fillStyle = '#ece9d8';
+    c.fillRect(borda, barra, destino.width - borda * 2, destino.height - barra - borda);
+
+    desenharBarraTitulo(c, destino.width, 'Aviso', ['X']);
+    c.drawImage(foto, borda + margem, barra + margem);
+
+    const x0 = borda + margem;
+    const y0 = barra + margem + foto.height + 10;
+
+    c.fillStyle = '#f5c518';
+    c.beginPath();
+    c.moveTo(x0 + 16, y0);
+    c.lineTo(x0 + 32, y0 + 28);
+    c.lineTo(x0, y0 + 28);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'black';
+    c.lineWidth = 1;
+    c.stroke();
+
+    c.fillStyle = 'black';
+    c.font = 'bold 16px Tahoma, Verdana, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('!', x0 + 16, y0 + 20);
+
+    c.font = '14px Tahoma, Verdana, sans-serif';
+    c.textAlign = 'left';
+    c.fillText('Sua foto ficou incrível!', x0 + 44, y0 + 14);
+
+    const botaoX = (destino.width - 75) / 2;
+    const botaoY = y0 + 38;
+    const grad = c.createLinearGradient(0, botaoY, 0, botaoY + 23);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(1, '#d6d0c0');
+    c.fillStyle = grad;
+    c.fillRect(botaoX, botaoY, 75, 23);
+    c.strokeStyle = '#003c74';
+    c.strokeRect(botaoX + 0.5, botaoY + 0.5, 74, 22);
+    c.fillStyle = 'black';
+    c.textAlign = 'center';
+    c.fillText('OK', botaoX + 37.5, botaoY + 12);
+}
+
+function criarSeletor(lista) {
+    const select = document.createElement('select');
+    lista.forEach((item) => {
+        const opcao = document.createElement('option');
+        opcao.value = item.id;
+        opcao.textContent = item.nome;
+        select.appendChild(opcao);
+    });
+    select.disabled = true;
+    return select;
+}
+
+function efeitoVHS(dados, largura) {
+    for (let i = 0; i < dados.length; i += 4) {
+        const linha = Math.floor((i / 4) / largura);
+        
+        if (linha % 2 === 0) {
+            dados[i]     *= 0.7; 
+            dados[i + 1] *= 0.7; 
+            dados[i + 2] *= 0.7; 
+        }
+
+        const ruido = (Math.random() - 0.5) * 25;
+        dados[i]     += ruido;
+        dados[i + 1] += ruido;
+        dados[i + 2] += ruido;
+    }
+}
+
 
 function granulado(dados, intensidade) {
     for (let i = 0; i < dados.length; i += 4) {
@@ -545,17 +709,19 @@ function montarEditor(corpo) {
     botaoSalvar.textContent = 'Salvar';
     botaoSalvar.disabled = true;
 
-    const seletor = document.createElement('select');
-    FILTROS.forEach((filtro) => {
-        const opcao = document.createElement('option');
-        opcao.value = filtro.id;
-        opcao.textContent = filtro.nome;
-        seletor.appendChild(opcao);
-    });
-    seletor.disabled = true;
+    const seletor = criarSeletor(FILTROS);
+    const seletorMoldura = criarSeletor(MOLDURAS);
 
-    ferramentas.append(botaoAbrir, botaoSalvar, seletor, inputArquivo);
-    seletor.addEventListener('change', () => aplicarFiltro(seletor.value));
+    ferramentas.append(botaoAbrir, botaoSalvar, seletor, seletorMoldura, inputArquivo);
+    seletor.addEventListener('change', () => {
+        filtroAtual = seletor.value;
+        renderizar();
+    });
+
+    seletorMoldura.addEventListener('change', () => {
+        molduraAtual = seletorMoldura.value;
+        renderizar();
+    });
 
     const area = document.createElement('div');
     area.className = 'editor-area';
@@ -567,6 +733,11 @@ function montarEditor(corpo) {
     const ctx = canvas.getContext('2d');
     const original = document.createElement('canvas');
     const ctxOriginal = original.getContext('2d');
+    const editado = document.createElement('canvas');
+    const ctxEditado = editado.getContext('2d');
+
+    let filtroAtual = 'nenhum';
+    let molduraAtual = 'nenhuma';
 
     function desenharVazio() {
         ctx.fillStyle = '#ffffff';
@@ -577,19 +748,29 @@ function montarEditor(corpo) {
         ctx.fillText('Nenhuma imagem aberta', canvas.width / 2, canvas.height / 2);
     }
 
-    function aplicarFiltro(id) {
-    const filtro = FILTROS.find((f) => f.id === id);
-    if (!filtro) return;
+    function renderizar() {
+    const filtro = FILTROS.find((f) => f.id === filtroAtual);
+    const moldura = MOLDURAS.find((m) => m.id === molduraAtual);
+    if (!filtro || !moldura) return;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.filter = filtro.css || 'none';
-    ctx.drawImage(original, 0, 0);
-    ctx.filter = 'none';
+    editado.width = original.width;
+    editado.height = original.height;
+    ctxEditado.filter = filtro.css || 'none';
+    ctxEditado.drawImage(original, 0, 0);
+    ctxEditado.filter = 'none';
 
     if (filtro.pixels) {
-        const imagemDados = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        filtro.pixels(imagemDados.data);
-        ctx.putImageData(imagemDados, 0, 0);
+        const dadosImagem = ctxEditado.getImageData(0, 0, editado.width, editado.height);
+        filtro.pixels(dadosImagem.data, editado.width);
+        ctxEditado.putImageData(dadosImagem, 0, 0);
+    }
+
+    if (moldura.desenhar) {
+        moldura.desenhar(editado, canvas);
+    } else {
+        canvas.width = editado.width;
+        canvas.height = editado.height;
+        ctx.drawImage(editado, 0, 0);
     }
 }
 
@@ -616,10 +797,15 @@ function montarEditor(corpo) {
             original.height = canvas.height;
             ctxOriginal.drawImage(imagem, 0, 0, canvas.width, canvas.height);
 
+            filtroAtual = 'nenhum';
+            molduraAtual = 'nenhuma';
             seletor.value = 'nenhum';
-            aplicarFiltro('nenhum');
+            seletorMoldura.value = 'nenhuma';
+            renderizar();
+
             botaoSalvar.disabled = false;
             seletor.disabled = false;
+            seletorMoldura.disabled = false;
     };
 
         imagem.onerror = () => {
