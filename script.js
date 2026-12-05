@@ -133,7 +133,8 @@ const FILTROS = [
 const MOLDURAS = [
     { id: 'nenhuma', nome: 'Sem moldura' },
     { id: 'janela', nome: 'Janela do Windows', desenhar: molduraJanela },
-    { id: 'erro', nome: 'Caixa de aviso', desenhar: molduraAviso }
+    { id: 'erro', nome: 'Caixa de aviso', desenhar: molduraAviso },
+    { id: 'win95', nome: 'Windows 95', desenhar: molduraWin95 }
 ];
 
 function botaoDeJanela(c, x, y, simbolo) {
@@ -185,13 +186,67 @@ function molduraJanela(foto, destino) {
     destino.height = foto.height + barra + borda;
     const c = destino.getContext('2d');
 
+    c.save();
+    c.beginPath();
+    c.roundRect(0, 0, destino.width, destino.height, [8, 8, 0, 0]);
+    c.clip();
+
     c.fillStyle = '#0831d9';
     c.fillRect(0, 0, destino.width, destino.height);
     desenharBarraTitulo(c, destino.width, 'Minha foto - Visualizador', ['_', '□', 'X']);
     c.drawImage(foto, borda, barra);
+
+    c.restore();
 }
 
-function molduraAviso(foto, destino) {
+function molduraWin95(foto, destino) {
+    const borda = 6;
+    const barra = 24;
+
+    destino.width = foto.width + borda * 2;
+    destino.height = foto.height + barra + borda * 2;
+    const c = destino.getContext('2d');
+
+    c.fillStyle = '#c0c0c0';
+    c.fillRect(0, 0, destino.width, destino.height);
+
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, destino.width, 2); 
+    c.fillRect(0, 0, 2, destino.height); 
+
+    c.fillStyle = '#808080';
+    c.fillRect(1, destino.height - 2, destino.width - 1, 2); 
+    c.fillRect(destino.width - 2, 1, 2, destino.height - 1); 
+    c.fillStyle = '#000000';
+    c.fillRect(0, destino.height - 1, destino.width, 1); 
+    c.fillRect(destino.width - 1, 0, 1, destino.height); 
+
+    const xBarra = 4;
+    const yBarra = 4;
+    const largBarra = destino.width - 8;
+    c.fillStyle = '#000080';
+    c.fillRect(xBarra, yBarra, largBarra, barra);
+
+    c.fillStyle = '#ffffff';
+    c.font = 'bold 12px Tahoma, sans-serif';
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText('imagem.bmp - Paint', xBarra + 6, yBarra + barra / 2);
+
+    const btnX = xBarra + largBarra - 20;
+    const btnY = yBarra + 3;
+    c.fillStyle = '#c0c0c0';
+    c.fillRect(btnX, btnY, 18, 18);
+    c.strokeStyle = '#000000';
+    c.strokeRect(btnX + 0.5, btnY + 0.5, 17, 17);
+    c.fillStyle = '#000000';
+    c.textAlign = 'center';
+    c.fillText('x', btnX + 9, btnY + 9);
+
+    c.drawImage(foto, borda, barra + borda);
+}
+
+function molduraAviso(foto, destino, opcoes = {}) {
     const borda = 4;
     const barra = 30;
     const margem = 12;
@@ -200,6 +255,11 @@ function molduraAviso(foto, destino) {
     destino.width = foto.width + (borda + margem) * 2;
     destino.height = barra + margem + foto.height + rodape + borda;
     const c = destino.getContext('2d');
+
+    c.save();
+    c.beginPath();
+    c.roundRect(0, 0, destino.width, destino.height, [8, 8, 4, 4]);
+    c.clip();
 
     c.fillStyle = '#0831d9';
     c.fillRect(0, 0, destino.width, destino.height);
@@ -229,9 +289,11 @@ function molduraAviso(foto, destino) {
     c.textBaseline = 'middle';
     c.fillText('!', x0 + 16, y0 + 20);
 
+    const textoLegenda = opcoes.legenda?.trim() || 'Sua foto ficou incrível!';
     c.font = '14px Tahoma, Verdana, sans-serif';
     c.textAlign = 'left';
-    c.fillText('Sua foto ficou incrível!', x0 + 44, y0 + 14);
+    const larguraMax = Math.max(40, destino.width - (x0 + 44) - borda - margem);
+    c.fillText(textoLegenda, x0 + 44, y0 + 14, larguraMax);
 
     const botaoX = (destino.width - 75) / 2;
     const botaoY = y0 + 38;
@@ -245,6 +307,8 @@ function molduraAviso(foto, destino) {
     c.fillStyle = 'black';
     c.textAlign = 'center';
     c.fillText('OK', botaoX + 37.5, botaoY + 12);
+
+    c.restore();
 }
 
 function criarSeletor(lista) {
@@ -712,7 +776,15 @@ function montarEditor(corpo) {
     const seletor = criarSeletor(FILTROS);
     const seletorMoldura = criarSeletor(MOLDURAS);
 
-    ferramentas.append(botaoAbrir, botaoSalvar, seletor, seletorMoldura, inputArquivo);
+    const inputLegenda = document.createElement('input');
+    inputLegenda.type = 'text';
+    inputLegenda.maxLength = 40;
+    inputLegenda.placeholder = 'Texto do aviso...';
+    inputLegenda.value = 'Sua foto ficou incrível!';
+    inputLegenda.classList.add('escondido'); 
+
+    ferramentas.append(botaoAbrir, botaoSalvar, seletor, seletorMoldura, inputLegenda, inputArquivo);
+
     seletor.addEventListener('change', () => {
         filtroAtual = seletor.value;
         renderizar();
@@ -720,8 +792,11 @@ function montarEditor(corpo) {
 
     seletorMoldura.addEventListener('change', () => {
         molduraAtual = seletorMoldura.value;
+        inputLegenda.classList.toggle('escondido', molduraAtual !== 'erro');
         renderizar();
     });
+
+    inputLegenda.addEventListener('input', renderizar);
 
     const area = document.createElement('div');
     area.className = 'editor-area';
@@ -748,7 +823,7 @@ function montarEditor(corpo) {
         ctx.fillText('Nenhuma imagem aberta', canvas.width / 2, canvas.height / 2);
     }
 
-    function renderizar() {
+function renderizar() {
     const filtro = FILTROS.find((f) => f.id === filtroAtual);
     const moldura = MOLDURAS.find((m) => m.id === molduraAtual);
     if (!filtro || !moldura) return;
@@ -766,13 +841,14 @@ function montarEditor(corpo) {
     }
 
     if (moldura.desenhar) {
-        moldura.desenhar(editado, canvas);
+        moldura.desenhar(editado, canvas, { legenda: inputLegenda.value });
     } else {
         canvas.width = editado.width;
         canvas.height = editado.height;
         ctx.drawImage(editado, 0, 0);
     }
 }
+
 
     function carregarImagem(arquivo) {
         if (!TIPOS_IMAGEM.includes(arquivo.type)) {
@@ -801,6 +877,7 @@ function montarEditor(corpo) {
             molduraAtual = 'nenhuma';
             seletor.value = 'nenhum';
             seletorMoldura.value = 'nenhuma';
+            inputLegenda.classList.add('escondido');
             renderizar();
 
             botaoSalvar.disabled = false;
