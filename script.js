@@ -375,7 +375,23 @@ function fecharAviso() {
 }
 
 function entrar() {
-    const nomeDigitado = inputNome.value.trim();
+    const nomeDigitado = inputNome.value.trim().replace(/\s+/g, ' ');
+
+    if (nomeDigitado === '') {
+        mostrarAviso('Por favor, digite o seu nome.');
+        return;
+    }
+
+    if (nomeDigitado.length > TAMANHO_MAXIMO_NOME) {
+        mostrarAviso('O nome pode ter no máximo ' + TAMANHO_MAXIMO_NOME + ' caracteres.');
+        return;
+    }
+
+    const resultado = validarNome(nomeDigitado);
+    if (!resultado.ok) {
+        mostrarAviso(resultado.motivo);
+        return;
+    }
 
     if (nomeDigitado === '') {
         mostrarAviso('Por favor, digite o seu nome.');
