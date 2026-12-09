@@ -67,6 +67,13 @@ const programas = [
     nome: 'Editor de Fotos',
     largura: 560,
     montar: montarEditor
+    },
+    {
+    id: 'papel',
+    icone: '🎨',
+    nome: 'Papel de Parede',
+    largura: 380,
+    montar: montarPapelDeParede
     }
 ];
 
@@ -136,6 +143,17 @@ const MOLDURAS = [
     { id: 'erro', nome: 'Caixa de aviso', desenhar: molduraAviso },
     { id: 'win95', nome: 'Windows 95', desenhar: molduraWin95 }
 ];
+
+const PAPEIS_DE_PAREDE = [
+    { id: 'azul', nome: 'Azul clássico', fundo: '#3a6ea5' },
+    { id: 'ceu', nome: 'Céu', fundo: 'linear-gradient(#1c6fd8 0%, #6db3f2 55%, #d4ecff 100%)' },
+    { id: 'campo', nome: 'Campo', fundo: 'linear-gradient(#7ec8ff 0%, #bfe6ff 55%, #4caf50 55%, #2e7d32 100%)' },
+    { id: 'por-do-sol', nome: 'Pôr do sol', fundo: 'linear-gradient(#2b1055, #d4506a 60%, #ffb347)' },
+    { id: 'noite', nome: 'Noite', fundo: 'linear-gradient(#050a1f, #16295c)' }
+    // para uma foto: { id: 'montanhas', nome: 'Montanhas', fundo: 'url("img/papeis/montanhas.jpg")' }
+];
+
+let papelAtual = 'azul';
 
 function botaoDeJanela(c, x, y, simbolo) {
     const vermelho = simbolo === 'X';
@@ -752,6 +770,95 @@ menuIniciar.addEventListener('click', (evento) => {
     evento.stopPropagation();
 });
 
+function aplicarPapelDeParede(id) {
+    const papel = PAPEIS_DE_PAREDE.find((p) => p.id === id);
+    if (!papel) return false;
+
+    telaDesktop.style.setProperty('--papel-de-parede', papel.fundo);
+    papelAtual = id;
+    return true;
+}
+
+function montarPapelDeParede(corpo) {
+    let escolhido = papelAtual;
+
+    const monitor = document.createElement('div');
+    monitor.className = 'papel-monitor';
+
+    const tela = document.createElement('div');
+    tela.className = 'papel-tela';
+
+    for (let i = 0; i < 3; i++) {
+        const miniIcone = document.createElement('span');
+        miniIcone.className = 'papel-mini-icone';
+        miniIcone.style.top = `${8 + i * 22}px`;
+        tela.appendChild(miniIcone);
+    }
+
+    const miniBarra = document.createElement('div');
+    miniBarra.className = 'papel-mini-barra';
+    const miniIniciar = document.createElement('span');
+    miniIniciar.className = 'papel-mini-iniciar';
+    miniBarra.appendChild(miniIniciar);
+    tela.appendChild(miniBarra);
+
+    monitor.appendChild(tela);
+
+    const nomePapel = document.createElement('p');
+    nomePapel.className = 'papel-nome';
+
+    const lista = document.createElement('div');
+    lista.className = 'papel-lista';
+
+    const botaoAplicar = document.createElement('button');
+    botaoAplicar.textContent = 'Aplicar';
+
+    const miniaturas = new Map();
+
+    function selecionar(id) {
+        const papel = PAPEIS_DE_PAREDE.find((p) => p.id === id);
+        if (!papel) return;
+
+        escolhido = id;
+        tela.style.setProperty('--papel-de-parede', papel.fundo);
+        nomePapel.textContent = papel.nome;
+        miniaturas.forEach((botao, botaoId) => {
+            botao.classList.toggle('selecionada', botaoId === id);
+        });
+        botaoAplicar.disabled = id === papelAtual;
+    }
+
+    PAPEIS_DE_PAREDE.forEach((papel) => {
+        const miniatura = document.createElement('button');
+        miniatura.className = 'papel-miniatura';
+        miniatura.title = papel.nome;
+        miniatura.style.setProperty('--papel-de-parede', papel.fundo);
+        miniatura.addEventListener('click', () => selecionar(papel.id));
+        miniaturas.set(papel.id, miniatura);
+        lista.appendChild(miniatura);
+    });
+
+    botaoAplicar.addEventListener('click', () => {
+        if (!aplicarPapelDeParede(escolhido)) return;
+
+        try {
+            localStorage.setItem('papelDeParede', escolhido);
+        } catch (erro) {
+        }
+
+        botaoAplicar.disabled = true;
+    });
+
+    const acoes = document.createElement('div');
+    acoes.className = 'papel-acoes';
+    acoes.appendChild(botaoAplicar);
+
+    corpo.append(monitor, nomePapel, lista, acoes);
+    selecionar(papelAtual);
+
+    return null;
+}
+
 function montarPlayer(corpo) {
     if (playlist.length === 0) {
         const aviso = document.createElement('p');
@@ -798,6 +905,12 @@ try {
     if (nomeSalvo) {
         inputNome.value = nomeSalvo.slice(0, TAMANHO_MAXIMO_NOME);
     }
+} catch (erro) {
+}
+
+try {
+    const papelSalvo = localStorage.getItem('papelDeParede');
+    if (papelSalvo) aplicarPapelDeParede(papelSalvo);
 } catch (erro) {
 }
 
