@@ -67,15 +67,14 @@ const PALAVRAS_BLOQUEADAS = [
     "xavasca", "chavasca", "xibiu",
     "xoxota", "chochota", "xoxotas",
     "grelo", "grelinho", "greluda",
-    "greludo", "rola", "rolas", "rolinha",
+    "greludo", "rolinha",
     "piroca", "pirocas", "piroka", "pirok",
-    "pica", "picas", "pika", "pikachu",
-    "bilau", "bilauzinho", "pau",
+    "bilau", "bilauzinho",
     "pau no cu", "pau no seu cu",
-    "cu", "cuzão", "cusão", "cuzinho",
+    "cuzão", "cusão", "cuzinho",
     "cusinho", "cuzuda", "cuzudo",
     "brioco", "briocos", "rabão", "rabuda",
-    "rabudo", "raba", "raxada",
+    "rabudo", "raxada",
     "arregaçada", "arregaçado",
     "arregassado", "arregassada",
     "enrabada", "enrabado", "enrabar",
@@ -84,13 +83,10 @@ const PALAVRAS_BLOQUEADAS = [
     "comer alguém", "comer o cu", "dar a buceta",
     "dar a xota", "pau duro", "pinto duro",
     "pau mole", "piroca dura",
-    "vsf", "vtnc", "tnc", "pqp", "pqp!",
-    "pnc", "krl", "krlh", "fdp", "f d p",
     "vai toma no cu", "vai tomar no c",
     "vai se f", "vai se fuder", "vai se foder",
     "f d p", "puta que pariu",
-    "puta q pariu", "pqp", "vsfd",
-    "vtnc", "vtnc!", "fck", "fuck",
+    "puta q pariu",
     "fucking", "motherfucker", "shit",
     "bitch", "asshole", "dick", "pussy",
     "f0da", "f0d4", "f0der", "p0rra",
@@ -138,10 +134,21 @@ const NOMES_RESERVADOS = [
 
 const SUBSTITUICOES = {
     '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't',
-    '@': 'a', '$': 's', '!': 'i'
+    '@': 'a', '$': 's'
 };
 
-function normalizarTexto(texto) {
+const PALAVRAS_EXATAS = [
+    "pau", "cu", "rola", "rolas", "pica", "picas", "pika", "raba",
+    "tnc", "pnc", "vsf", "krl", "fck", "fdp", "fdps", "pqp", "vtnc", "vsfd"
+];
+
+const EXCECOES = [
+    "computador", "computadores", "computacao", "computar",
+    "deputado", "deputada", "disputa", "disputar", "reputacao",
+    "vermelho", "vermelha", "vermelhos", "vermelhas"
+];
+
+function prepararTexto(texto) {
     return texto
         .normalize('NFKD')
         .toLowerCase()
@@ -149,34 +156,81 @@ function normalizarTexto(texto) {
         .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
         .split('')
         .map((letra) => SUBSTITUICOES[letra] ?? letra)
-        .join('')
-        .replace(/[^a-z]/g, '')
-        .replace(/(.)\1+/g, '$1');
+        .join('');
 }
 
-const BLOQUEADAS_NORMALIZADAS = PALAVRAS_BLOQUEADAS
-    .map(normalizarTexto)
-    .filter((palavra) => palavra.length >= 3);
+function juntarRepetidas(texto) {
+    return texto.replace(/(.)\1+/g, '$1');
+}
 
+function normalizarTexto(texto) {
+    return juntarRepetidas(prepararTexto(texto).replace(/[^a-z]/g, ''));
+}
+
+function separarPalavras(texto) {
+    return prepararTexto(texto)
+        .split(/[^a-z]+/)
+        .map(juntarRepetidas)
+        .filter(Boolean);
+}
+
+function mesclarLetrasSoltas(palavras) {
+    const resultado = [];
+    let sequencia = '';
+
+    palavras.forEach((palavra) => {
+        if (palavra.length === 1) {
+            sequencia += palavra;
+            return;
+        }
+        if (sequencia) {
+            resultado.push(sequencia);
+            sequencia = '';
+        }
+        resultado.push(palavra);
+    });
+
+    if (sequencia) resultado.push(sequencia);
+    return resultado;
+}
+
+const BLOQUEADAS_NORMALIZADAS = [...new Set(PALAVRAS_BLOQUEADAS.map(normalizarTexto))]
+    .filter((palavra) => palavra.length >= 4);
+const EXATAS_NORMALIZADAS = new Set(PALAVRAS_EXATAS.map(normalizarTexto).filter(Boolean));
+const EXCECOES_NORMALIZADAS = new Set(EXCECOES.map(normalizarTexto));
 const RESERVADOS_NORMALIZADOS = NOMES_RESERVADOS.map(normalizarTexto);
 
 function contemPalavraBloqueada(texto) {
-    const limpo = normalizarTexto(texto);
-    return BLOQUEADAS_NORMALIZADAS.some((palavra) => limpo.includes(palavra));
+    const palavras = separarPalavras(texto).filter((p) => !EXCECOES_NORMALIZADAS.has(p));
+
+    if (mesclarLetrasSoltas(palavras).some((p) => EXATAS_NORMALIZADAS.has(p))) {
+        return true;
+    }
+
+    const colado = palavras.join('');
+    return BLOQUEADAS_NORMALIZADAS.some((bloqueada) => colado.includes(bloqueada));
+}
+
+function analisarMensagem(texto) {
+    const palavras = mesclarLetrasSoltas(separarPalavras(texto));
+
+    return palavras.some((palavra) => {
+        if (EXCECOES_NORMALIZADAS.has(palavra)) return false;
+        if (EXATAS_NORMALIZADAS.has(palavra)) return true;
+        return BLOQUEADAS_NORMALIZADAS.some((bloqueada) => palavra.includes(bloqueada));
+    });
 }
 
 function validarNome(nome) {
-    if (!/^[\p{Script=Latin}\p{N} _.-]+$/u.test(nome)) {
-        return { ok: false, motivo: 'Use apenas letras, números, espaço, ponto, hífen e sublinhado.' };
+    if (!/^[\p{Script=Latin}0-9 _-]+$/u.test(nome)) {
+        return { ok: false, motivo: 'Use apenas letras, números, espaço, hífen e sublinhado.' };
     }
 
-    if ((nome.match(/[\p{L}\p{N}]/gu) || []).length < 2) {
+    if ((nome.match(/[\p{L}0-9]/gu) || []).length < 2) {
         return { ok: false, motivo: 'O nome precisa ter pelo menos 2 letras ou números.' };
     }
 
-    const limpo = normalizarTexto(nome);
-
-    if (RESERVADOS_NORMALIZADOS.includes(limpo)) {
+    if (RESERVADOS_NORMALIZADOS.includes(normalizarTexto(nome))) {
         return { ok: false, motivo: 'Esse nome é reservado. Escolha outro.' };
     }
 
