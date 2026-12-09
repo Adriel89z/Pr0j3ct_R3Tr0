@@ -434,6 +434,7 @@ function tornarArrastavel(janela) {
 
     titulo.addEventListener('pointerdown', (event) => {
         if (event.target.closest('button')) return;
+        if (janela.classList.contains('maximizada')) return;
         deslocamentoX = event.clientX - janela.offsetLeft;
         deslocamentoY = event.clientY - janela.offsetTop;
 
@@ -521,6 +522,7 @@ function configurarJanela(janela) {
     tornarArrastavel(janela);
     configurarBotaoFechar(janela);
     configurarBotaoMinimizar(janela);
+    configurarBotaoMaximizar(janela);
     janela.addEventListener('pointerdown', () => trazerParaFrente(janela));
 }
 
@@ -630,12 +632,17 @@ function abrirJanela(programa) {
     botaoMinimizar.textContent = '_';
     botaoMinimizar.title = 'Minimizar';
 
+    const botaoMaximizar = document.createElement('button');
+    botaoMaximizar.className = 'janela-maximizar';
+    botaoMaximizar.textContent = '□';
+    botaoMaximizar.title = 'Maximizar';
+
     const botaoFechar = document.createElement('button');
     botaoFechar.className = 'janela-fechar';
     botaoFechar.textContent = 'X';
     botaoFechar.title = 'Fechar';
 
-    botoes.append(botaoMinimizar, botaoFechar);
+    botoes.append(botaoMinimizar, botaoMaximizar, botaoFechar);
     barra.append(spanTitulo, botoes);
 
     const corpo = document.createElement('div');
@@ -675,6 +682,30 @@ function minimizarJanela(janela) {
     janela.classList.add('minimizada');
     janelaTopo = encontrarJanelaTopo();
     atualizarBarra(janelaTopo);
+}
+
+function alternarMaximizar(janela) {
+    const maximizada = janela.classList.toggle('maximizada');
+    const botao = janela.querySelector('.janela-maximizar');
+
+    if (botao) {
+        botao.textContent = maximizada ? '❐' : '□';
+        botao.title = maximizada ? 'Restaurar' : 'Maximizar';
+    }
+
+    trazerParaFrente(janela);
+}
+
+function configurarBotaoMaximizar(janela) {
+    const botao = janela.querySelector('.janela-maximizar');
+    if (botao) {
+        botao.addEventListener('click', () => alternarMaximizar(janela));
+    }
+
+    janela.querySelector('.janela-titulo').addEventListener('dblclick', (evento) => {
+        if (evento.target.closest('button')) return;
+        alternarMaximizar(janela);
+    });
 }
 
 telaDesktop.addEventListener('click', () => {
@@ -789,6 +820,10 @@ function montarEditor(corpo) {
     botaoSalvar.textContent = 'Salvar';
     botaoSalvar.disabled = true;
 
+    const botaoZoom = document.createElement('button');
+    botaoZoom.textContent = 'Tamanho real';
+    botaoZoom.disabled = true;
+
     const seletor = criarSeletor(FILTROS);
     const seletorMoldura = criarSeletor(MOLDURAS);
 
@@ -799,7 +834,7 @@ function montarEditor(corpo) {
     inputLegenda.value = 'Sua foto ficou incrível!';
     inputLegenda.classList.add('escondido'); 
 
-    ferramentas.append(botaoAbrir, botaoSalvar, seletor, seletorMoldura, inputLegenda, inputArquivo);
+    ferramentas.append(botaoAbrir, botaoSalvar, botaoZoom, seletor, seletorMoldura, inputLegenda, inputArquivo);
 
     seletor.addEventListener('change', () => {
         filtroAtual = seletor.value;
@@ -813,8 +848,14 @@ function montarEditor(corpo) {
     });
 
     inputLegenda.addEventListener('input', renderizar);
+    
+    botaoZoom.addEventListener('click', () => {
+    const ajustada = area.classList.toggle('ajustada');
+    botaoZoom.textContent = ajustada ? 'Tamanho real' : 'Ajustar à janela';
+    });
 
     const area = document.createElement('div');
+    area.classList.add('ajustada');
     area.className = 'editor-area';
 
     const canvas = document.createElement('canvas');
@@ -899,6 +940,7 @@ function renderizar() {
             botaoSalvar.disabled = false;
             seletor.disabled = false;
             seletorMoldura.disabled = false;
+            botaoZoom.disabled = false;
     };
 
         imagem.onerror = () => {

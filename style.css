@@ -240,8 +240,32 @@ html, body {
     padding: 1px 3px;
 }
 
-.janela.minimizada { 
-    display: none; 
+.janela.maximizada {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.janela.maximizada .janela-titulo {
+    flex: none;
+    border-radius: 0;
+    cursor: default;
+}
+
+.janela.maximizada .janela-corpo {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.janela.minimizada {
+    display: none !important;
 }
 
 #menu-iniciar {
@@ -479,7 +503,7 @@ html, body {
 }
 
 .editor-area {
-    max-height: 380px;
+    max-height: min(440px, calc(100vh - 200px));
     overflow: auto;
     background: #808080;
     border: 2px inset #d6d0c0;
@@ -487,9 +511,20 @@ html, body {
 
 .editor-canvas {
     display: block;
-    max-width: 100%;
-    height: auto;
     margin: 0 auto;
+}
+
+.editor-area.ajustada .editor-canvas {
+    max-width: 100%;
+    max-height: min(434px, calc(100vh - 206px));
+}
+
+.janela.maximizada .editor-area {
+    max-height: calc(100vh - 150px);
+}
+
+.janela.maximizada .editor-area.ajustada .editor-canvas {
+    max-height: calc(100vh - 156px);
 }
 
 .editor-area.arrastando {
