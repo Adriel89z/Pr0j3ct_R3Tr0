@@ -411,11 +411,6 @@ function entrar() {
         return;
     }
 
-    if (nomeDigitado === '') {
-        mostrarAviso('Por favor, digite o seu nome.');
-        return;
-    }
-
     if (nomeDigitado.length > TAMANHO_MAXIMO_NOME) {
         mostrarAviso('O nome pode ter no máximo ' + TAMANHO_MAXIMO_NOME + ' caracteres.');
         return;
@@ -968,8 +963,7 @@ function montarEditor(corpo) {
     });
 
     const area = document.createElement('div');
-    area.classList.add('ajustada');
-    area.className = 'editor-area';
+    area.className = 'editor-area ajustada';
 
     const canvas = document.createElement('canvas');
     canvas.className = 'editor-canvas';
