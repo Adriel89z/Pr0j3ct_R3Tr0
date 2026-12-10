@@ -149,8 +149,42 @@ const PAPEIS_DE_PAREDE = [
     { id: 'ceu', nome: 'Céu', fundo: 'linear-gradient(#1c6fd8 0%, #6db3f2 55%, #d4ecff 100%)' },
     { id: 'campo', nome: 'Campo', fundo: 'linear-gradient(#7ec8ff 0%, #bfe6ff 55%, #4caf50 55%, #2e7d32 100%)' },
     { id: 'por-do-sol', nome: 'Pôr do sol', fundo: 'linear-gradient(#2b1055, #d4506a 60%, #ffb347)' },
-    { id: 'noite', nome: 'Noite', fundo: 'linear-gradient(#050a1f, #16295c)' }
-    // para uma foto: { id: 'montanhas', nome: 'Montanhas', fundo: 'url("img/papeis/montanhas.jpg")' }
+    { id: 'noite', nome: 'Noite', fundo: 'linear-gradient(#050a1f, #16295c)' },
+    { 
+        id: 'espaco', 
+        nome: 'Espaço sideral', 
+        fundo: 'radial-gradient(circle at 50% 40%, #3f2b96 0%, #1b1464 40%, #05051a 100%)' 
+    },
+    { 
+        id: 'mar', 
+        nome: 'Oceano', 
+        fundo: 'linear-gradient(180deg, #87ceeb 0%, #00b4d8 35%, #0077b6 65%, #023e8a 100%)' 
+    },
+    { 
+        id: 'floresta', 
+        nome: 'Floresta', 
+        fundo: 'linear-gradient(180deg, #a8d5ba 0%, #40916c 45%, #1b4332 100%)' 
+    },
+    { 
+        id: 'aurora', 
+        nome: 'Aurora boreal', 
+        fundo: 'linear-gradient(135deg, #03045e 0%, #007f73 35%, #80ed99 65%, #240046 100%)' 
+    },
+    { 
+        id: 'deserto', 
+        nome: 'Deserto', 
+        fundo: 'linear-gradient(180deg, #87ceeb 0%, #f4a261 50%, #e76f51 75%, #9c6644 100%)' 
+    },
+    { 
+        id: 'lavanda', 
+        nome: 'Campo de lavanda', 
+        fundo: 'linear-gradient(180deg, #b8c0ff 0%, #9381ff 45%, #7251b5 75%, #4a306d 100%)' 
+    },
+    { 
+        id: 'vulcao', 
+        nome: 'Vulcão', 
+        fundo: 'linear-gradient(180deg, #1b1b2f 0%, #3a0ca3 45%, #e85d04 75%, #ffba08 100%)' 
+    }
 ];
 
 let papelAtual = 'azul';
