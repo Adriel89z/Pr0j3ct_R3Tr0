@@ -144,6 +144,17 @@ const MOLDURAS = [
     { id: 'win95', nome: 'Windows 95', desenhar: molduraWin95 }
 ];
 
+function estrelas(posicoes) {
+    return posicoes.map(([x, y]) =>
+        `radial-gradient(circle 1.5px at ${x}% ${y}%, #ffffff 0%, rgba(255, 255, 255, 0) 100%)`
+    );
+}
+
+function bolha(x, y, tamanho) {
+    const altura = (tamanho * 16 / 9).toFixed(2);
+    return `radial-gradient(ellipse ${tamanho}% ${altura}% at ${x}% ${y}%, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, .14) 70%, rgba(255, 255, 255, .55) 94%, rgba(255, 255, 255, 0) 100%)`;
+}
+
 const PAPEIS_DE_PAREDE = [
     { id: 'azul', nome: 'Azul clássico', fundo: '#3a6ea5' },
     { id: 'ceu', nome: 'Céu', fundo: 'linear-gradient(#1c6fd8 0%, #6db3f2 55%, #d4ecff 100%)' },
@@ -184,6 +195,76 @@ const PAPEIS_DE_PAREDE = [
         id: 'vulcao', 
         nome: 'Vulcão', 
         fundo: 'linear-gradient(180deg, #1b1b2f 0%, #3a0ca3 45%, #e85d04 75%, #ffba08 100%)' 
+    },
+    {
+    id: 'colinas',
+    nome: 'Colinas verdes',
+    fundo: [
+        'radial-gradient(ellipse 110% 34% at 20% 112%, #1f6f1b 30%, #3fa52d 99.6%, transparent 100%)',
+        'radial-gradient(ellipse 120% 44% at 88% 112%, #2f8a22 20%, #5bc03f 99.6%, transparent 100%)',
+        'radial-gradient(ellipse 13% 5% at 72% 24%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 100%)',
+        'radial-gradient(ellipse 9% 4% at 66% 21%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 100%)',
+        'radial-gradient(ellipse 11% 4.5% at 24% 14%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 100%)',
+        'radial-gradient(ellipse 8% 3.5% at 30% 12%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 100%)',
+        'linear-gradient(180deg, #2b74e0 0%, #5eaaf2 40%, #b9e0ff 75%, #e6f4ff 100%)'
+    ].join(', ')
+    },
+    {
+        id: 'entardecer',
+        nome: 'Entardecer no mar',
+        fundo: [
+            'radial-gradient(ellipse 5% 20% at 50% 74%, rgba(255, 214, 140, .8), rgba(255, 214, 140, 0) 100%)',
+            'linear-gradient(180deg, rgba(0, 0, 0, 0) 58%, #1d2d63 58%, #0b1538 100%)',
+            'radial-gradient(ellipse 4% 7.2% at 50% 58%, #fffbe0 0%, #ffe28a 75%, rgba(255, 226, 138, 0) 100%)',
+            'radial-gradient(ellipse 50% 75% at 50% 58%, rgba(255, 160, 70, .65), rgba(255, 110, 90, .25) 45%, rgba(255, 110, 90, 0) 100%)',
+            'linear-gradient(180deg, #1b1446 0%, #5a2a7e 25%, #c24a7d 45%, #ff9a56 58%)'
+        ].join(', ')
+    },
+    {
+        id: 'nebulosa',
+        nome: 'Nebulosa',
+        fundo: [
+            ...estrelas([[8, 55], [12, 18], [28, 72], [44, 12], [52, 85], [63, 40], [78, 68], [90, 22]]),
+            'radial-gradient(ellipse 40% 50% at 20% 30%, rgba(180, 60, 255, .55), rgba(180, 60, 255, 0) 70%)',
+            'radial-gradient(ellipse 35% 45% at 80% 25%, rgba(40, 140, 255, .5), rgba(40, 140, 255, 0) 70%)',
+            'radial-gradient(ellipse 45% 40% at 60% 80%, rgba(255, 70, 140, .4), rgba(255, 70, 140, 0) 70%)',
+            'radial-gradient(ellipse 30% 30% at 40% 60%, rgba(60, 220, 200, .25), rgba(60, 220, 200, 0) 70%)',
+            'linear-gradient(135deg, #05030f, #120a2e 50%, #05030f)'
+        ].join(', ')
+    },
+    {
+        id: 'aero',
+        nome: 'Vidro Aero',
+        fundo: [
+            'linear-gradient(115deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, .22) 38%, rgba(255, 255, 255, 0) 48%)',
+            bolha(72, 68, 6),
+            bolha(28, 32, 8),
+            bolha(55, 82, 3),
+            bolha(88, 40, 4),
+            'radial-gradient(ellipse 55% 65% at 12% 95%, rgba(120, 255, 160, .6), rgba(120, 255, 160, 0) 70%)',
+            'radial-gradient(ellipse 45% 55% at 88% 8%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 65%)',
+            'linear-gradient(135deg, #0a6fd0 0%, #25b0fb 50%, #6fe0c0 100%)'
+        ].join(', ')
+    },
+    {
+        id: 'vales',
+        nome: 'Vales ao anoitecer',
+        fundo: [
+            'radial-gradient(ellipse 80% 30% at 10% 110%, #0d1f33 99.6%, transparent 100%)',
+            'radial-gradient(ellipse 90% 34% at 70% 112%, #17314d 99.6%, transparent 100%)',
+            'radial-gradient(ellipse 100% 36% at 30% 108%, #274a6d 99.6%, transparent 100%)',
+            'radial-gradient(ellipse 110% 38% at 85% 106%, #3f6f94 99.6%, transparent 100%)',
+            'radial-gradient(ellipse 120% 40% at 40% 104%, #6b9bbd 99.6%, transparent 100%)',
+            'linear-gradient(180deg, #2a1b4d 0%, #8a4f8f 35%, #ff9d7a 65%, #ffd9a0 100%)'
+        ].join(', ')
+    },
+    {
+        id: 'crt',
+        nome: 'Monitor CRT',
+        fundo: [
+            'repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0px, rgba(0, 0, 0, .3) 2px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0) 4px)',
+            'radial-gradient(ellipse 75% 75% at 50% 50%, #14803a 0%, #0a4a22 45%, #031a0b 80%, #010a04 100%)'
+        ].join(', ')
     }
 ];
 
