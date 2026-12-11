@@ -618,3 +618,77 @@ html, body {
     justify-content: flex-end;
     margin-top: 10px;
 }
+
+::-webkit-scrollbar {
+    width: 17px;
+    height: 17px;
+}
+
+::-webkit-scrollbar-track:vertical {
+    background: linear-gradient(to right, #e6e4d6, #f7f6ef 55%, #ffffff);
+}
+
+::-webkit-scrollbar-track:horizontal {
+    background: linear-gradient(to bottom, #e6e4d6, #f7f6ef 55%, #ffffff);
+}
+
+::-webkit-scrollbar-corner {
+    background: #ece9d8;
+}
+
+::-webkit-scrollbar-thumb:vertical {
+    background:
+        repeating-linear-gradient(0deg, #7b97d9 0 1px, transparent 1px 3px) center / 7px 9px no-repeat,
+        linear-gradient(to right, #cddcfc, #b3c8f9 45%, #a6bdf6 55%, #c8d8fb);
+    border: 1px solid #7e9ee4;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+    background:
+        repeating-linear-gradient(90deg, #7b97d9 0 1px, transparent 1px 3px) center / 9px 7px no-repeat,
+        linear-gradient(to bottom, #cddcfc, #b3c8f9 45%, #a6bdf6 55%, #c8d8fb);
+    border: 1px solid #7e9ee4;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    border-color: #4f78d6;
+}
+
+::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 17px;
+    height: 17px;
+    background-color: #b7cbf7;
+    background-repeat: no-repeat;
+    background-position: center;
+    border: 1px solid #7e9ee4;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-button:single-button:hover {
+    background-color: #d1def9;
+}
+
+::-webkit-scrollbar-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17'%3E%3Cpath d='M4.5 10.5 8.5 6.5 12.5 10.5Z' fill='%234d6185'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17'%3E%3Cpath d='M4.5 6.5 12.5 6.5 8.5 10.5Z' fill='%234d6185'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:horizontal:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17'%3E%3Cpath d='M10.5 4.5 10.5 12.5 6.5 8.5Z' fill='%234d6185'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:horizontal:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17'%3E%3Cpath d='M6.5 4.5 6.5 12.5 10.5 8.5Z' fill='%234d6185'/%3E%3C/svg%3E");
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-color: #b3c8f9 #f1efe2;
+    }
+}
