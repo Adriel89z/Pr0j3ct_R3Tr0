@@ -150,6 +150,22 @@ function estrelas(posicoes) {
     );
 }
 
+function solido(cor) {
+    return `linear-gradient(${cor}, ${cor})`;
+}
+
+function caixa(x, y, largura, altura, fundo) {
+    const px = largura >= 100 ? 0 : (x / (100 - largura)) * 100;
+    const py = altura >= 100 ? 0 : (y / (100 - altura)) * 100;
+    return `${fundo} ${px.toFixed(2)}% ${py.toFixed(2)}% / ${largura}% ${altura}% no-repeat`;
+}
+
+function predio(x, largura, topo, base, corLuz, passo) {
+    const escuro = passo * 0.65;
+    const faixas = `repeating-linear-gradient(0deg, #111a39 0 ${escuro}%, ${corLuz} ${escuro}% ${passo}%)`;
+    return caixa(x, topo, largura, base - topo, faixas);
+}
+
 function bolha(x, y, tamanho) {
     const altura = (tamanho * 16 / 9).toFixed(2);
     return `radial-gradient(ellipse ${tamanho}% ${altura}% at ${x}% ${y}%, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, .14) 70%, rgba(255, 255, 255, .55) 94%, rgba(255, 255, 255, 0) 100%)`;
@@ -265,6 +281,61 @@ const PAPEIS_DE_PAREDE = [
             'repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0px, rgba(0, 0, 0, .3) 2px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0) 4px)',
             'radial-gradient(ellipse 75% 75% at 50% 50%, #14803a 0%, #0a4a22 45%, #031a0b 80%, #010a04 100%)'
         ].join(', ')
+    },
+    {
+    id: 'quarto-gamer',
+    nome: 'Quarto gamer à noite',
+    fundo: [
+        'radial-gradient(ellipse 85% 85% at 50% 50%, transparent 55%, rgba(0, 0, 0, .45) 100%)',
+
+        caixa(80.5, 73.2, 2, 1.8, solido('#555c83')),
+        caixa(56, 73.2, 22, 1.8, 'linear-gradient(90deg, #23c9ff, #a34cff, #23c9ff)'),
+        'radial-gradient(ellipse 18% 9% at 67% 74.1%, rgba(100, 90, 255, .45), transparent 100%)',
+        caixa(54.4, 42, 11, 0.9, solido('rgba(255, 255, 255, .4)')),
+        caixa(56, 44.2, 15, 0.9, solido('rgba(255, 255, 255, .3)')),
+        caixa(56, 46.4, 8, 0.9, solido('rgba(160, 255, 200, .4)')),
+        caixa(53.2, 40.1, 27.6, 25.5, 'radial-gradient(ellipse at 50% 50%, #3d8cff 0%, #4627a0 45%, #11152e 100%)'),
+        caixa(52, 38, 30, 30, 'linear-gradient(145deg, #242d50, #090e20)'),
+        caixa(65.5, 68, 3, 3.4, 'linear-gradient(90deg, #303b60, #151a30)'),
+        caixa(62, 70.8, 10, 1.4, 'linear-gradient(#303b60, #151a30)'),
+        caixa(88, 56, 0.6, 14, 'linear-gradient(180deg, #16c8ff, #a34cff)'),
+        caixa(87, 54, 6, 18.4, 'linear-gradient(135deg, #1b2140, #0c1022)'),
+        caixa(5, 72, 90, 0.5, solido('#5a5486')),
+        caixa(5, 72, 90, 8, 'linear-gradient(180deg, #34304f, #151629)'),
+
+        caixa(34.2, 56, 1.6, 17, 'linear-gradient(180deg, #a34cff, #16c8ff)'),
+        caixa(29, 55.5, 12, 18.5, 'linear-gradient(135deg, #313c72, #151b3d)'),
+        caixa(28.4, 54.9, 13.2, 19.7, solido('#5865a0')),
+
+        'radial-gradient(ellipse 60% 7% at 50% 81%, rgba(120, 70, 255, .25), transparent 100%)',
+        caixa(0, 80, 100, 20, 'linear-gradient(180deg, #17172f, #080b19)'),
+
+        caixa(26.6, 12, 0.8, 39, solido('#41496b')),
+        caixa(9.2, 31, 35.6, 1.2, solido('#41496b')),
+        predio(10, 6, 37, 51, '#d9ad55', 14),
+        predio(16.8, 7, 31.5, 51, '#6fd6ff', 12),
+        predio(24.5, 5.5, 40, 51, '#d9ad55', 16),
+        predio(30.5, 6.5, 34, 51, '#e8c36a', 13),
+        predio(37.5, 6, 38, 51, '#6fd6ff', 15),
+        'radial-gradient(ellipse 3.6% 6.4% at 38% 20%, #f2f1ff 0%, #e6e5ff 45%, rgba(168, 166, 255, .55) 60%, rgba(168, 166, 255, 0) 100%)',
+        ...estrelas([[13, 15], [19, 23], [24, 16], [31, 22], [34, 14], [42, 27], [15, 28]]),
+        caixa(9.2, 12, 35.6, 39, 'linear-gradient(180deg, #080e30, #253b70 65%, #63417e)'),
+        caixa(7, 53, 40, 1.2, solido('#4d557a')),
+        caixa(8, 10, 38, 43, solido('#41496b')),
+
+        caixa(66.9, 15.6, 16.2, 16.8, 'linear-gradient(135deg, #6b35a8, #192d69)'),
+        caixa(66, 14, 18, 20, solido('#343c62')),
+
+        caixa(58, 36, 24, 0.7, 'linear-gradient(90deg, #ff3ea5, #7a3cff)'),
+
+        'radial-gradient(ellipse 22% 10% at 70% 36.3%, rgba(255, 62, 165, .35), transparent 100%)',
+        'radial-gradient(ellipse 22% 32% at 75% 24%, rgba(128, 70, 255, .3), transparent 100%)',
+        'radial-gradient(ellipse 26% 32% at 67% 53%, rgba(61, 140, 255, .3), transparent 100%)',
+        'radial-gradient(ellipse 10% 22% at 90% 63%, rgba(120, 70, 255, .3), transparent 100%)',
+        'radial-gradient(ellipse 30% 40% at 27% 32%, rgba(72, 111, 255, .25), transparent 100%)',
+
+        'linear-gradient(135deg, #11152d, #201a3d 55%, #10152b)'
+    ].join(', ')
     }
 ];
 
