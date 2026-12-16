@@ -17,11 +17,21 @@ const io = new Server(servidor, {
     maxHttpBufferSize: 10 * 1024
 });
 
+function contarOnline() {
+    return io.sockets.sockets.size;
+}
+
 io.on('connection', (socket) => {
-    console.log(`Conectou: ${socket.id} (online: ${io.engine.clientsCount})`);
+    console.log(`Conectou: ${socket.id} (online: ${contarOnline()})`);
+
+    socket.on('ping-teste', (dado) => {
+        const texto = String(dado).slice(0, 50);
+        console.log(`ping-teste de ${socket.id}: ${texto}`);
+        socket.emit('pong-teste', `recebi: ${texto}`);
+    });
 
     socket.on('disconnect', (motivo) => {
-        console.log(`Saiu: ${socket.id} (${motivo})`);
+        console.log(`Saiu: ${socket.id} (${motivo}) (online: ${contarOnline()})`);
     });
 });
 
