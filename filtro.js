@@ -240,3 +240,7 @@ function validarNome(nome) {
 
     return { ok: true };
 }
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { validarNome, analisarMensagem, normalizarTexto };
+}
