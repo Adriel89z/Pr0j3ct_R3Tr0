@@ -89,14 +89,9 @@ const PALAVRAS_BLOQUEADAS = [
     "puta q pariu",
     "fucking", "motherfucker", "shit",
     "bitch", "asshole", "dick", "pussy",
-    "f0da", "f0d4", "f0der", "p0rra",
-    "c4ralho", "c4rai", "buc3ta",
-    "put4", "p1ca", "v4dia",
     "fdp", "phoda", "phoda-se",
     "fudasse", "fudace", "fudasi",
     "krl", "krlh", "karai", "karalho",
-    "porraaa", "caralhooo", "merdaaa",
-    "bostaaa", "fudeeeeu",
     "viado", "viados", "viadinho", "viadinha",
     "bicha", "bichas", "bixinha", "bixinho",
     "bichinha", "bichinho", "bichona",
@@ -139,6 +134,8 @@ const SUBSTITUICOES = {
 
 const PALAVRAS_EXATAS = [
     "pau", "cu", "rola", "rolas", "pica", "picas", "pika", "raba",
+    "verme", "vermes", "bicha", "bichas", "dick", "dicks", "shit",
+    "puta", "putas", "puto", "putos", "caga",
     "tnc", "pnc", "vsf", "krl", "fck", "fdp", "fdps", "pqp", "vtnc", "vsfd"
 ];
 
@@ -178,19 +175,31 @@ function mesclarLetrasSoltas(palavras) {
     const resultado = [];
     let sequencia = '';
 
+    const fechar = () => {
+        if (!sequencia) return;
+        if (sequencia.length === 1) {
+            resultado.push(sequencia);
+        } else {
+            for (let i = 0; i < sequencia.length; i++) {
+                const limite = Math.min(sequencia.length, i + 12);
+                for (let j = i + 2; j <= limite; j++) {
+                    resultado.push(sequencia.slice(i, j));
+                }
+            }
+        }
+        sequencia = '';
+    };
+
     palavras.forEach((palavra) => {
         if (palavra.length === 1) {
             sequencia += palavra;
             return;
         }
-        if (sequencia) {
-            resultado.push(sequencia);
-            sequencia = '';
-        }
+        fechar();
         resultado.push(palavra);
     });
 
-    if (sequencia) resultado.push(sequencia);
+    fechar();
     return resultado;
 }
 
@@ -221,6 +230,22 @@ function analisarMensagem(texto) {
     });
 }
 
+function soLetras(texto) {
+    return juntarRepetidas(
+        texto
+            .normalize('NFKD')
+            .toLowerCase()
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
+            .replace(/[^a-z]/g, '')
+    );
+}
+
+function ehReservado(nome) {
+    return RESERVADOS_NORMALIZADOS.includes(normalizarTexto(nome))
+        || RESERVADOS_NORMALIZADOS.includes(soLetras(nome));
+}
+
 function validarNome(nome) {
     if (!/^[\p{Script=Latin}0-9 _-]+$/u.test(nome)) {
         return { ok: false, motivo: 'Use apenas letras, números, espaço, hífen e sublinhado.' };
@@ -230,7 +255,7 @@ function validarNome(nome) {
         return { ok: false, motivo: 'O nome precisa ter pelo menos 2 letras ou números.' };
     }
 
-    if (RESERVADOS_NORMALIZADOS.includes(normalizarTexto(nome))) {
+    if (ehReservado(nome)) {
         return { ok: false, motivo: 'Esse nome é reservado. Escolha outro.' };
     }
 

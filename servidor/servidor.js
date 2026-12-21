@@ -44,7 +44,8 @@ function limparMensagem(bruta) {
     return bruta
         .slice(0, TAMANHO_MAXIMO_MENSAGEM * 4)
         .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
-        .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
+        .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\u2060\ufeff]/g, '')
+        .replace(/(\p{M}{2})\p{M}+/gu, '$1')
         .replace(/\s+/g, ' ')
         .trim();
 }
@@ -230,6 +231,10 @@ io.on('connection', (socket) => {
         io.to(SALA).emit('sistema', `${usuario.nome} saiu da sala.`);
         io.to(SALA).emit('usuarios', listaDeNomes());
     });
+});
+
+process.on('uncaughtException', (erro) => {
+    console.error('Erro inesperado:', erro.message);
 });
 
 servidor.listen(PORTA, () => {
