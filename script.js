@@ -74,6 +74,13 @@ const programas = [
     nome: 'Papel de Parede',
     largura: 380,
     montar: montarPapelDeParede
+    },
+    {
+    id: 'chat',
+    icone: '💬',
+    nome: 'Mensageiro',
+    largura: 480,
+    montar: montarChat
     }
 ];
 
@@ -564,6 +571,7 @@ function posterizar(dados, niveis) {
 }
 
 let zTopo = 1;
+let nomeUsuario = '';
 let janelaTopo = null;
 
 function mostrarAviso(mensagem) {
@@ -601,6 +609,8 @@ function entrar() {
         mostrarAviso('O nome pode ter no máximo ' + TAMANHO_MAXIMO_NOME + ' caracteres.');
         return;
     }
+
+    nomeUsuario = nomeDigitado;
 
     try {
         localStorage.setItem('nome', nomeDigitado);
@@ -918,6 +928,7 @@ function sair() {
     [...botoesBarra.keys()].forEach(fecharJanela);
 
     janelaTopo = null;
+    nomeUsuario = '';
     contadorJanelas = 0;
 
     desselecionarIcones();
@@ -1294,3 +1305,330 @@ function renderizar() {
     return null;
 }
 
+const URL_SERVIDOR = ['localhost', '127.0.0.1'].includes(location.hostname)
+    ? 'http://localhost:3000'
+    : '';
+
+const MAX_LINHAS_CHAT = 200;
+const INTERVALO_ENVIO_MS = 1000;
+
+let promessaSocket = null;
+let tokenDaSessao = '';
+
+function gerarToken() {
+    if (window.crypto && window.crypto.randomUUID) {
+        return crypto.randomUUID();
+    }
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function obterToken() {
+    if (tokenDaSessao) return tokenDaSessao;
+
+    try {
+        const salvo = localStorage.getItem('tokenChat');
+        if (/^[A-Za-z0-9-]{16,64}$/.test(salvo || '')) {
+            tokenDaSessao = salvo;
+        } else {
+            tokenDaSessao = gerarToken();
+            localStorage.setItem('tokenChat', tokenDaSessao);
+        }
+    } catch (erro) {
+        tokenDaSessao = tokenDaSessao || gerarToken();
+    }
+
+    return tokenDaSessao;
+}
+
+function carregarClienteSocket() {
+    if (typeof io !== 'undefined') return Promise.resolve();
+
+    if (!promessaSocket) {
+        promessaSocket = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = `${URL_SERVIDOR}/socket.io/socket.io.js`;
+            script.onload = resolve;
+            script.onerror = () => {
+                promessaSocket = null;
+                script.remove();
+                reject(new Error('servidor indisponivel'));
+            };
+            document.head.appendChild(script);
+        });
+    }
+
+    return promessaSocket;
+}
+
+function montarChat(corpo) {
+    const raiz = document.createElement('div');
+    raiz.className = 'chat';
+
+    const status = document.createElement('div');
+    status.className = 'chat-status';
+    status.textContent = 'Conectando...';
+
+    const principal = document.createElement('div');
+    principal.className = 'chat-principal';
+
+    const mensagens = document.createElement('div');
+    mensagens.className = 'chat-mensagens';
+
+    const lateral = document.createElement('div');
+    lateral.className = 'chat-lateral';
+
+    const tituloLista = document.createElement('div');
+    tituloLista.className = 'chat-lateral-titulo';
+    tituloLista.textContent = 'Online';
+
+    const lista = document.createElement('ul');
+    lista.className = 'chat-usuarios';
+
+    lateral.append(tituloLista, lista);
+    principal.append(mensagens, lateral);
+
+    const painelEmotes = document.createElement('div');
+    painelEmotes.className = 'chat-emotes escondido';
+
+    const barra = document.createElement('div');
+    barra.className = 'chat-barra';
+
+    const botaoEmote = document.createElement('button');
+    botaoEmote.textContent = '😀';
+    botaoEmote.title = 'Emotes';
+
+    const campo = document.createElement('input');
+    campo.type = 'text';
+    campo.maxLength = 300;
+    campo.placeholder = 'Digite uma mensagem...';
+    campo.autocomplete = 'off';
+
+    const botaoEnviar = document.createElement('button');
+    botaoEnviar.textContent = 'Enviar';
+
+    barra.append(botaoEmote, campo, botaoEnviar);
+    raiz.append(status, principal, painelEmotes, barra);
+    corpo.appendChild(raiz);
+
+    let socket = null;
+    let ativo = true;
+    let nomeNaSala = '';
+    let ultimoEnvio = 0;
+    let boasVindasMostradas = false;
+
+    function setHabilitado(sim) {
+        campo.disabled = !sim;
+        botaoEnviar.disabled = !sim;
+        botaoEmote.disabled = !sim;
+        if (!sim) painelEmotes.classList.add('escondido');
+    }
+
+    function adicionarLinha(linha) {
+        const perto = mensagens.scrollHeight - mensagens.scrollTop - mensagens.clientHeight < 40;
+        mensagens.appendChild(linha);
+
+        while (mensagens.children.length > MAX_LINHAS_CHAT) {
+            mensagens.firstChild.remove();
+        }
+
+        if (perto) mensagens.scrollTop = mensagens.scrollHeight;
+    }
+
+    function linhaSistema(texto) {
+        const linha = document.createElement('div');
+        linha.className = 'chat-sistema';
+        linha.textContent = texto;
+        adicionarLinha(linha);
+    }
+
+    function receberMensagem(dados) {
+        if (!dados || typeof dados.nome !== 'string' || typeof dados.texto !== 'string') return;
+
+        const minha = dados.nome === nomeNaSala;
+
+        const linha = document.createElement('div');
+        linha.className = minha ? 'chat-msg minha' : 'chat-msg';
+
+        const cabecalho = document.createElement('div');
+
+        if (Number.isFinite(dados.hora)) {
+            const hora = document.createElement('span');
+            hora.className = 'chat-hora';
+            hora.textContent = new Date(dados.hora).toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            cabecalho.appendChild(hora);
+        }
+
+        const nome = document.createElement('span');
+        nome.className = 'chat-nome';
+        nome.textContent = dados.nome.slice(0, 40);
+        cabecalho.appendChild(nome);
+
+        const texto = document.createElement('div');
+        texto.className = 'chat-texto';
+        texto.textContent = dados.texto.slice(0, 1200);
+
+        linha.append(cabecalho, texto);
+        adicionarLinha(linha);
+
+        if (!minha) tocarSom('chatMensagem');
+    }
+
+    function atualizarLista(nomes) {
+        lista.replaceChildren();
+        if (!Array.isArray(nomes)) return;
+
+        nomes.slice(0, 100).forEach((nome) => {
+            const item = document.createElement('li');
+            item.textContent = String(nome).slice(0, 40);
+            if (nome === nomeNaSala) item.classList.add('eu');
+            lista.appendChild(item);
+        });
+
+        tituloLista.textContent = `Online (${nomes.length})`;
+    }
+
+    function entrarNaSala() {
+        if (!ativo) return;
+        status.textContent = 'Entrando na sala...';
+
+        socket.timeout(5000).emit('entrar', { nome: nomeUsuario, token: obterToken() }, (erro, resposta) => {
+            if (!ativo) return;
+
+            if (erro || !resposta || !resposta.ok) {
+                nomeNaSala = '';
+                setHabilitado(false);
+                status.textContent = 'Não foi possível entrar na sala.';
+                linhaSistema(resposta?.motivo || 'O servidor não respondeu.');
+                return;
+            }
+
+            nomeNaSala = resposta.nome;
+            status.textContent = `Conectado como ${nomeNaSala}`;
+            atualizarLista(resposta.usuarios);
+            setHabilitado(true);
+            campo.focus();
+
+            if (!boasVindasMostradas) {
+                boasVindasMostradas = true;
+                linhaSistema('Bem-vindo(a)! Chat público: não compartilhe dados pessoais.');
+            }
+        });
+    }
+
+    function enviar() {
+        const texto = campo.value.trim();
+        if (texto === '' || !socket || !nomeNaSala) return;
+
+        const agora = Date.now();
+        if (agora - ultimoEnvio < INTERVALO_ENVIO_MS) return;
+        ultimoEnvio = agora;
+
+        campo.value = '';
+
+        socket.timeout(5000).emit('mensagem', texto, (erro, resposta) => {
+            if (!ativo) return;
+
+            if (erro || !resposta) {
+                linhaSistema('O servidor não respondeu.');
+                return;
+            }
+
+            if (!resposta.ok) {
+                linhaSistema(resposta.motivo);
+                if (campo.value === '') campo.value = texto;
+                return;
+            }
+
+            if (resposta.filtrada) {
+                linhaSistema('Sua mensagem foi trocada por emotes porque continha palavras bloqueadas.');
+            }
+        });
+    }
+
+    function inserirNoCampo(texto) {
+        if (campo.value.length + texto.length > campo.maxLength) return;
+        const inicio = campo.selectionStart ?? campo.value.length;
+        const fim = campo.selectionEnd ?? inicio;
+        campo.setRangeText(texto, inicio, fim, 'end');
+        campo.focus();
+    }
+
+    function conectar() {
+        socket = io(URL_SERVIDOR);
+
+        socket.on('connect', entrarNaSala);
+
+        socket.on('connect_error', () => {
+            if (!ativo) return;
+            nomeNaSala = '';
+            setHabilitado(false);
+            status.textContent = 'Sem conexão. Tentando de novo...';
+        });
+
+        socket.on('disconnect', (motivo) => {
+            if (!ativo) return;
+            nomeNaSala = '';
+            setHabilitado(false);
+
+            if (motivo === 'io server disconnect') {
+                status.textContent = 'Desconectado pelo servidor.';
+                linhaSistema('Você foi desconectado (entrou em outra janela ou enviou mensagens rápido demais). Feche e abra o Mensageiro para voltar.');
+            } else {
+                status.textContent = 'Conexão perdida. Tentando reconectar...';
+            }
+        });
+
+        socket.on('sistema', (texto) => {
+            if (typeof texto === 'string') linhaSistema(texto.slice(0, 200));
+        });
+
+        socket.on('usuarios', atualizarLista);
+        socket.on('mensagem', receberMensagem);
+    }
+
+    if (typeof EMOTES !== 'undefined') {
+        Object.entries(EMOTES).forEach(([codigo, emoji]) => {
+            const botao = document.createElement('button');
+            botao.textContent = emoji;
+            botao.title = `:${codigo}:`;
+            botao.addEventListener('click', () => inserirNoCampo(emoji));
+            painelEmotes.appendChild(botao);
+        });
+    }
+
+    botaoEmote.addEventListener('click', () => painelEmotes.classList.toggle('escondido'));
+    botaoEnviar.addEventListener('click', enviar);
+
+    campo.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Enter' && !evento.repeat && !evento.isComposing) {
+            evento.preventDefault();
+            enviar();
+        }
+    });
+
+    setHabilitado(false);
+
+    if (!URL_SERVIDOR) {
+        status.textContent = 'Chat indisponível nesta versão do site.';
+    } else {
+        carregarClienteSocket().then(
+            () => {
+                if (ativo) conectar();
+            },
+            () => {
+                if (!ativo) return;
+                status.textContent = 'Servidor do chat indisponível.';
+                linhaSistema('Não foi possível falar com o servidor. Feche e abra o Mensageiro para tentar de novo.');
+            }
+        );
+    }
+
+    return () => {
+        ativo = false;
+        if (socket) socket.disconnect();
+    };
+}

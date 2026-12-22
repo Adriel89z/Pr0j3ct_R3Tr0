@@ -685,3 +685,151 @@ html, body {
         scrollbar-color: #b3c8f9 #f1efe2;
     }
 }
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: min(380px, calc(100vh - 170px));
+}
+
+.janela.maximizada .chat {
+    height: calc(100vh - 100px);
+}
+
+.chat-status {
+    padding: 2px 6px;
+    font-size: 12px;
+    color: #2d3f66;
+    background: linear-gradient(#f4f8ff, #dbe6fb);
+    border: 1px solid #9fb6e6;
+    border-radius: 3px;
+}
+
+.chat-principal {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 6px;
+}
+
+.chat-mensagens {
+    flex: 1;
+    min-width: 0;
+    padding: 6px;
+    overflow-y: auto;
+    font-size: 13px;
+    background: white;
+    border: 2px inset #d6d0c0;
+}
+
+.chat-msg {
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.chat-msg .chat-nome {
+    color: #5a6a8a;
+}
+
+.chat-msg .chat-nome::after {
+    content: ' diz:';
+}
+
+.chat-msg.minha .chat-nome {
+    color: #1b4fb8;
+}
+
+.chat-hora {
+    margin-right: 5px;
+    font-size: 11px;
+    color: #8a8a8a;
+}
+
+.chat-texto {
+    margin-left: 10px;
+}
+
+.chat-sistema {
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-style: italic;
+    color: #7a6a2a;
+}
+
+.chat-lateral {
+    width: 130px;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 2px inset #d6d0c0;
+}
+
+.chat-lateral-titulo {
+    padding: 3px 6px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(#4d90f5, #2b6ae0);
+}
+
+.chat-usuarios {
+    flex: 1;
+    margin: 0;
+    padding: 4px 6px;
+    overflow-y: auto;
+    list-style: none;
+    font-size: 12px;
+}
+
+.chat-usuarios li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chat-usuarios li::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #b6ffb0, #2bb02b);
+}
+
+.chat-usuarios li.eu {
+    font-weight: bold;
+}
+
+.chat-emotes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px;
+    background: white;
+    border: 1px solid #7f9db9;
+}
+
+.chat-emotes.escondido {
+    display: none;
+}
+
+.chat-emotes button {
+    padding: 1px 4px;
+    font-size: 18px;
+    line-height: 1.2;
+}
+
+.chat-barra {
+    display: flex;
+    gap: 6px;
+}
+
+.chat-barra input {
+    flex: 1;
+    min-width: 0;
+}
