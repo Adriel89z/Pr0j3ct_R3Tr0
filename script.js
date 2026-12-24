@@ -682,6 +682,15 @@ function atualizarBarra(janelaAtiva) {
     });
 }
 
+function definirNaoLidas(janela, quantidade) {
+    const botao = botoesBarra.get(janela);
+    if (!botao) return;
+
+    const titulo = janela.querySelector('.janela-titulo span').textContent;
+    botao.textContent = quantidade > 0 ? `${titulo} (${quantidade})` : titulo;
+    botao.classList.toggle('piscando', quantidade > 0);
+}
+
 function trazerParaFrente(janela) {
     if (janela !== janelaTopo) {
         zTopo++;
@@ -1417,6 +1426,10 @@ function montarChat(corpo) {
     let ultimoEnvio = 0;
     let boasVindasMostradas = false;
 
+    const silenciados = new Set();
+    let naoLidas = 0;
+    let observador = null;
+
     function setHabilitado(sim) {
         campo.disabled = !sim;
         botaoEnviar.disabled = !sim;
@@ -1442,8 +1455,46 @@ function montarChat(corpo) {
         adicionarLinha(linha);
     }
 
+        function janelaDoChat() {
+        return corpo.closest('.janela');
+    }
+
+    function chatEmUso() {
+        const janela = janelaDoChat();
+        return !!janela && janela.classList.contains('ativa') && !document.hidden;
+    }
+
+    function contarNaoLida() {
+        const janela = janelaDoChat();
+        if (!janela) return;
+        naoLidas++;
+        definirNaoLidas(janela, naoLidas);
+    }
+
+    function limparNaoLidas() {
+        if (naoLidas === 0) return;
+        naoLidas = 0;
+        const janela = janelaDoChat();
+        if (janela) definirNaoLidas(janela, 0);
+    }
+
+    function alternarSilencio(nome, item) {
+        const silenciar = !silenciados.has(nome);
+
+        if (silenciar) {
+            silenciados.add(nome);
+        } else {
+            silenciados.delete(nome);
+        }
+
+        item.classList.toggle('silenciado', silenciar);
+        item.title = silenciar ? 'Clique para reativar' : 'Clique para silenciar';
+        linhaSistema(silenciar ? `Você silenciou ${nome}.` : `Você reativou ${nome}.`);
+    }
+
     function receberMensagem(dados) {
         if (!dados || typeof dados.nome !== 'string' || typeof dados.texto !== 'string') return;
+        if (silenciados.has(dados.nome)) return;
 
         const minha = dados.nome === nomeNaSala;
 
@@ -1474,7 +1525,10 @@ function montarChat(corpo) {
         linha.append(cabecalho, texto);
         adicionarLinha(linha);
 
-        if (!minha) tocarSom('chatMensagem');
+        if (!minha) {
+            tocarSom('chatMensagem');
+            if (!chatEmUso()) contarNaoLida();
+        }
     }
 
     function atualizarLista(nomes) {
@@ -1484,7 +1538,16 @@ function montarChat(corpo) {
         nomes.slice(0, 100).forEach((nome) => {
             const item = document.createElement('li');
             item.textContent = String(nome).slice(0, 40);
-            if (nome === nomeNaSala) item.classList.add('eu');
+
+            if (nome === nomeNaSala) {
+                item.classList.add('eu');
+            } else {
+                item.classList.add('clicavel');
+                item.title = silenciados.has(nome) ? 'Clique para reativar' : 'Clique para silenciar';
+                item.classList.toggle('silenciado', silenciados.has(nome));
+                item.addEventListener('click', () => alternarSilencio(nome, item));
+            }
+
             lista.appendChild(item);
         });
 
@@ -1612,6 +1675,20 @@ function montarChat(corpo) {
 
     setHabilitado(false);
 
+    function aoMudarVisibilidade() {
+        if (chatEmUso()) limparNaoLidas();
+    }
+
+    document.addEventListener('visibilitychange', aoMudarVisibilidade);
+
+    Promise.resolve().then(() => {
+        const janela = janelaDoChat();
+        if (!janela || !ativo) return;
+
+        observador = new MutationObserver(aoMudarVisibilidade);
+        observador.observe(janela, { attributes: true, attributeFilter: ['class'] });
+    });
+
     if (!URL_SERVIDOR) {
         status.textContent = 'Chat indisponível nesta versão do site.';
     } else {
@@ -1629,6 +1706,8 @@ function montarChat(corpo) {
 
     return () => {
         ativo = false;
+        document.removeEventListener('visibilitychange', aoMudarVisibilidade);
+        if (observador) observador.disconnect();
         if (socket) socket.disconnect();
     };
 }

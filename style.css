@@ -833,3 +833,34 @@ html, body {
     flex: 1;
     min-width: 0;
 }
+
+.botao-janela.piscando {
+    color: #1a1a1a;
+    animation: piscar 1s steps(2, start) infinite;
+}
+
+@keyframes piscar {
+    50% {
+        background: linear-gradient(#ffd27a, #f8b330);
+    }
+}
+
+.chat-usuarios li.clicavel {
+    cursor: pointer;
+}
+
+.chat-usuarios li.clicavel:hover {
+    background: #e3ecfb;
+}
+
+.chat-usuarios li.silenciado {
+    color: #999;
+    text-decoration: line-through;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .botao-janela.piscando {
+        animation: none;
+        background: linear-gradient(#ffd27a, #f8b330);
+    }
+}
