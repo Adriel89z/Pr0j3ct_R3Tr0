@@ -32,24 +32,6 @@ const areaIcones = document.getElementById('area-icones');
 
 const programas = [
     {
-        id: 'computador',
-        icone: '🖥️',
-        nome: 'Meu Computador',
-        conteudo: 'Aqui vai ficar o conteúdo do Meu Computador.'
-    },
-    {
-        id: 'notas',
-        icone: '📝',
-        nome: 'Bloco de Notas',
-        conteudo: 'Uma janela de teste, aberta pelo segundo ícone.'
-    },
-    {
-        id: 'lixeira',
-        icone: '🗑️',
-        nome: 'Lixeira',
-        conteudo: 'Janela onde vai o Lixo!.'
-    },
-    {
     id: 'sobre',
     icone: 'ℹ️',
     nome: 'Sobre',
