@@ -63,6 +63,13 @@ const programas = [
     nome: 'Mensageiro',
     largura: 480,
     montar: montarChat
+    },
+    {
+    id: 'mouse',
+    icone: '🖱️',
+    nome: 'Meu Cursor',
+    largura: 480,
+    montar: montarMouse
     }
 ];
 
@@ -1693,3 +1700,783 @@ function montarChat(corpo) {
         if (socket) socket.disconnect();
     };
 }
+
+const LADO_CURSOR = 16;
+const ESCALA_CURSOR = 2;
+const CHAVE_MOUSE = 'configMouse';
+const ER_COR = /^#[0-9a-fA-F]{6}$/;
+
+const MODELOS_CURSOR = [
+    {
+        id: 'seta', nome: 'Seta', hx: 0, hy: 0,
+        cores: { o: '#000000', a: '#ffffff' },
+        rotulos: { o: 'Contorno', a: 'Preenchimento' },
+        arte: [
+            'o...............',
+            'oo..............',
+            'oao.............',
+            'oaao............',
+            'oaaao...........',
+            'oaaaao..........',
+            'oaaaaao.........',
+            'oaaaaaao........',
+            'oaaaaaaao.......',
+            'oaaaaaooo.......',
+            'oaaoaao.........',
+            'oao.oaao........',
+            'oo..oaao........',
+            'o....oaao.......',
+            '.....oaao.......',
+            '.....oooo.......'
+        ].join('')
+    },
+    {
+        id: 'coracao', nome: 'Coração', hx: 8, hy: 7,
+        cores: { o: '#000000', a: '#e02020' },
+        rotulos: { o: 'Contorno', a: 'Cor' },
+        arte: [
+            '................',
+            '..oooo....oooo..',
+            '.oaaaao..oaaaao.',
+            'oawwaaaooaaaaaao',
+            'oawaaaaaaaaaaaao',
+            'oaaaaaaaaaaaaaao',
+            'oaaaaaaaaaaaaaao',
+            '.oaaaaaaaaaaaao.',
+            '..oaaaaaaaaaao..',
+            '...oaaaaaaaao...',
+            '....oaaaaaao....',
+            '.....oaaaao.....',
+            '......oaao......',
+            '.......oo.......',
+            '................',
+            '................'
+        ].join('')
+    },
+    {
+        id: 'estrela', nome: 'Estrela', hx: 8, hy: 8,
+        cores: { o: '#7a4a00', a: '#f5d30f' },
+        rotulos: { o: 'Contorno', a: 'Cor' },
+        arte: [
+            '................',
+            '................',
+            '.......oo.......',
+            '......oaao......',
+            '......oaao......',
+            '..ooooawaaoooo..',
+            '.oaaaawaaaaaaao.',
+            '..oaaawaaaaaao..',
+            '...oaaaaaaaao...',
+            '....oaaaaaao....',
+            '....oaaaaaao....',
+            '....oaaaaaao....',
+            '...oaaaooaaao...',
+            '...oaoo..ooao...',
+            '....o......o....',
+            '................'
+        ].join('')
+    },
+    {
+        id: 'martini', nome: 'Martíni', hx: 8, hy: 8,
+        cores: { o: '#4a4a4a', a: '#7ce0d3', b: '#2bb02b', c: '#8a5a2b' },
+        rotulos: { o: 'Vidro', a: 'Bebida', b: 'Azeitona', c: 'Palito' },
+        arte: [
+            '..............c.',
+            '.............c..',
+            '..ooooooooooco..',
+            '.o.........c..o.',
+            '..o.......c..o..',
+            '...oawwaacaao...',
+            '....oaabbaao....',
+            '.....oabbao.....',
+            '......oaao......',
+            '.......oo.......',
+            '.......oo.......',
+            '.......oo.......',
+            '.......oo.......',
+            '.......oo.......',
+            '....oooooooo....',
+            '................'
+        ].join('')
+    },
+    {
+        id: 'gato', nome: 'Gato', hx: 8, hy: 8,
+        cores: { o: '#000000', a: '#f58a1f', b: '#ff8fb8' },
+        rotulos: { o: 'Contorno', a: 'Pelagem', b: 'Orelhas e nariz' },
+        arte: [
+            '..o..........o..',
+            '.oao........oao.',
+            '.oaao......oaao.',
+            '.oabao....oabao.',
+            '.oabbaooooabbao.',
+            '.oabaaaaaaaabao.',
+            '..oaaaaaaaaaao..',
+            '.oaaaaaaaaaaaao.',
+            '.oaaakaaaakaaao.',
+            'ooaaakaaaakaaaoo',
+            '.oaaaaabbaaaaao.',
+            'ooaaaaoaaoaaaaoo',
+            '..oaaaaooaaaao..',
+            '...ooaaaaaaoo...',
+            '.....oooooo.....',
+            '................'
+        ].join('')
+    },
+    {
+        id: 'fantasma', nome: 'Fantasma', hx: 8, hy: 8,
+        cores: { o: '#5b6fa8', a: '#ffffff', b: '#ffb3d1' },
+        rotulos: { o: 'Contorno', a: 'Corpo', b: 'Bochechas' },
+        arte: [
+            '.......oo.......',
+            '.....ooaaoo.....',
+            '...ooaaaaaaoo...',
+            '..oaaaaaaaaaao..',
+            '..oaaaaaaaaaao..',
+            '.oaaaaaaaaaaaao.',
+            '.oaaakkaakkaaao.',
+            '.oaaakkaakkaaao.',
+            '.oabbaaaaaabbao.',
+            '.oaaaaaooaaaaao.',
+            '.oaaaaaaaaaaaao.',
+            '.oaaaaaaaaaaaao.',
+            '.oaaaaaaaaaaaao.',
+            '.oaaaooaaooaaao.',
+            '.oaaaooaaooaaao.',
+            '..ooo..oo..ooo..'
+        ].join('')
+    },
+    {
+        id: 'cogumelo', nome: 'Cogumelo', hx: 8, hy: 8,
+        cores: { o: '#3a1a1a', a: '#e02020', b: '#f5e6c8' },
+        rotulos: { o: 'Contorno', a: 'Chapéu', b: 'Caule' },
+        arte: [
+            '................',
+            '......oooo......',
+            '....ooaaaaoo....',
+            '...oaaaaawwao...',
+            '..oaaaaaawwaao..',
+            '.oaawwaaaaaaaao.',
+            '.oaawwaaaaawwao.',
+            'oaaaaaaaaaawwaao',
+            '.oooobbbbbboooo.',
+            '....obbbbbbo....',
+            '....obbbbbbo....',
+            '....obkbbkbo....',
+            '....obbbbbbo....',
+            '....obbbbbbo....',
+            '.....oooooo.....',
+            '................'
+        ].join('')
+    }
+];
+
+const MODELOS_RASTRO = [
+    { id: 'fantasma', nome: 'Fantasma', rotulos: [], espacamento: 14 },
+    { id: 'arcoiris', nome: 'Arco-íris', rotulos: [], espacamento: 6 },
+    { id: 'gradiente', nome: 'Gradiente', rotulos: ['Perto do mouse', 'Ponta do rastro'], espacamento: 6 },
+    { id: 'bolhas', nome: 'Bolhas', rotulos: ['Cor'], espacamento: 12 },
+    { id: 'estrelas', nome: 'Estrelinhas', rotulos: ['Cor 1', 'Cor 2'], espacamento: 10 }
+];
+
+const TAMANHOS_RASTRO = { curto: 450, medio: 900, longo: 1500 };
+const NOMES_TAMANHO = { curto: 'Curto', medio: 'Médio', longo: 'Longo' };
+
+function configPadrao() {
+    return {
+        modelo: MODELOS_CURSOR[0].id,
+        cores: { ...MODELOS_CURSOR[0].cores },
+        rastro: { ativo: false, modelo: 'fantasma', cor1: '#ff5fa8', cor2: '#20c4e8', tamanho: 'medio' }
+    };
+}
+
+function normalizarConfig(bruto) {
+    if (!bruto || typeof bruto !== 'object') return null;
+
+    const modelo = MODELOS_CURSOR.find((m) => m.id === bruto.modelo);
+    if (!modelo) return null;
+
+    const cores = {};
+    for (const slot of Object.keys(modelo.cores)) {
+        const valor = bruto.cores && typeof bruto.cores === 'object' && Object.hasOwn(bruto.cores, slot)
+            ? bruto.cores[slot]
+            : null;
+        if (typeof valor !== 'string' || !ER_COR.test(valor)) return null;
+        cores[slot] = valor.toLowerCase();
+    }
+
+    const r = bruto.rastro;
+    if (!r || typeof r !== 'object') return null;
+    if (typeof r.ativo !== 'boolean') return null;
+    if (!MODELOS_RASTRO.some((m) => m.id === r.modelo)) return null;
+    if (typeof r.cor1 !== 'string' || !ER_COR.test(r.cor1)) return null;
+    if (typeof r.cor2 !== 'string' || !ER_COR.test(r.cor2)) return null;
+    if (typeof r.tamanho !== 'string' || !Object.hasOwn(TAMANHOS_RASTRO, r.tamanho)) return null;
+
+    return {
+        modelo: modelo.id,
+        cores,
+        rastro: {
+            ativo: r.ativo,
+            modelo: r.modelo,
+            cor1: r.cor1.toLowerCase(),
+            cor2: r.cor2.toLowerCase(),
+            tamanho: r.tamanho
+        }
+    };
+}
+
+function hexParaRgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+}
+
+function misturarCores(hex1, hex2, t) {
+    const a = hexParaRgb(hex1);
+    const b = hexParaRgb(hex2);
+    const m = a.map((valor, i) => Math.round(valor + (b[i] - valor) * t));
+    return `rgb(${m[0]}, ${m[1]}, ${m[2]})`;
+}
+
+function corComAlpha(hex, alfa) {
+    const [r, g, b] = hexParaRgb(hex);
+    return `rgba(${r}, ${g}, ${b}, ${alfa})`;
+}
+
+function corDaLetra(letra, cores) {
+    if (letra === 'w') return '#ffffff';
+    if (letra === 'k') return '#000000';
+    return cores[letra];
+}
+
+function desenharModelo(c, modelo, cores, escala) {
+    for (let y = 0; y < LADO_CURSOR; y++) {
+        for (let x = 0; x < LADO_CURSOR; x++) {
+            const letra = modelo.arte[y * LADO_CURSOR + x];
+            if (letra === '.') continue;
+            c.fillStyle = corDaLetra(letra, cores);
+            c.fillRect(x * escala, y * escala, escala, escala);
+        }
+    }
+}
+
+function spriteDoModelo(modelo, cores) {
+    const tela = document.createElement('canvas');
+    tela.width = LADO_CURSOR * ESCALA_CURSOR;
+    tela.height = LADO_CURSOR * ESCALA_CURSOR;
+    desenharModelo(tela.getContext('2d'), modelo, cores, ESCALA_CURSOR);
+    return tela;
+}
+
+function cursorEmCss(modelo, cores) {
+    const sprite = spriteDoModelo(modelo, cores);
+    return `url("${sprite.toDataURL('image/png')}") ${modelo.hx * ESCALA_CURSOR} ${modelo.hy * ESCALA_CURSOR}, auto`;
+}
+
+const estadoRastro = {
+    canvas: null,
+    ctx: null,
+    largura: 0,
+    altura: 0,
+    pontos: [],
+    ultimo: null,
+    contador: 0,
+    config: null,
+    sprite: null,
+    hx: 0,
+    hy: 0,
+    rodando: false,
+    ouvindo: false
+};
+
+function ajustarCanvasRastro() {
+    const { canvas, ctx } = estadoRastro;
+    if (!canvas) return;
+
+    const proporcao = window.devicePixelRatio || 1;
+    estadoRastro.largura = window.innerWidth;
+    estadoRastro.altura = window.innerHeight;
+    canvas.width = Math.round(estadoRastro.largura * proporcao);
+    canvas.height = Math.round(estadoRastro.altura * proporcao);
+    canvas.style.width = `${estadoRastro.largura}px`;
+    canvas.style.height = `${estadoRastro.altura}px`;
+    ctx.setTransform(proporcao, 0, 0, proporcao, 0, 0);
+}
+
+function garantirRastro() {
+    if (!estadoRastro.canvas) {
+        const canvas = document.createElement('canvas');
+        canvas.id = 'rastro-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(canvas);
+        estadoRastro.canvas = canvas;
+        estadoRastro.ctx = canvas.getContext('2d');
+        ajustarCanvasRastro();
+        window.addEventListener('resize', ajustarCanvasRastro);
+    }
+
+    if (!estadoRastro.ouvindo) {
+        estadoRastro.ouvindo = true;
+        window.addEventListener('pointermove', aoMoverMouse, { passive: true });
+        document.documentElement.addEventListener('pointerleave', () => {
+            estadoRastro.ultimo = null;
+        });
+    }
+}
+
+function adicionarPonto(x, y, agora, quebra) {
+    estadoRastro.contador++;
+    estadoRastro.pontos.push({
+        x,
+        y,
+        t: agora,
+        i: estadoRastro.contador,
+        quebra,
+        dx: (Math.random() - 0.5) * 10,
+        dy: (Math.random() - 0.5) * 10
+    });
+
+    if (estadoRastro.pontos.length > 400) {
+        estadoRastro.pontos.splice(0, estadoRastro.pontos.length - 400);
+    }
+}
+
+function aoMoverMouse(evento) {
+    const config = estadoRastro.config;
+    if (!config || evento.pointerType === 'touch') return;
+
+    const espacamento = MODELOS_RASTRO.find((m) => m.id === config.modelo).espacamento;
+    const agora = performance.now();
+    const ultimo = estadoRastro.ultimo;
+    const x = evento.clientX;
+    const y = evento.clientY;
+
+    if (!ultimo) {
+        adicionarPonto(x, y, agora, true);
+        estadoRastro.ultimo = { x, y };
+    } else {
+        const distancia = Math.hypot(x - ultimo.x, y - ultimo.y);
+        if (distancia < espacamento) return;
+
+        const passos = Math.min(Math.round(distancia / espacamento), 24);
+        for (let k = 1; k <= passos; k++) {
+            const f = k / passos;
+            adicionarPonto(ultimo.x + (x - ultimo.x) * f, ultimo.y + (y - ultimo.y) * f, agora, false);
+        }
+        estadoRastro.ultimo = { x, y };
+    }
+
+    iniciarQuadros();
+}
+
+function iniciarQuadros() {
+    if (estadoRastro.rodando) return;
+    estadoRastro.rodando = true;
+    requestAnimationFrame(quadroRastro);
+}
+
+function quadroRastro(agora) {
+    const continua = desenharRastro(agora);
+
+    if (continua && estadoRastro.config) {
+        requestAnimationFrame(quadroRastro);
+        return;
+    }
+
+    estadoRastro.rodando = false;
+    if (estadoRastro.ctx) {
+        estadoRastro.ctx.clearRect(0, 0, estadoRastro.largura, estadoRastro.altura);
+    }
+}
+
+function tracarFita(ctx, pontos, idadeDe, corDe) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 1; i < pontos.length; i++) {
+        const a = pontos[i - 1];
+        const b = pontos[i];
+        if (b.quebra) continue;
+
+        const idade = idadeDe(b);
+        ctx.globalAlpha = 1 - idade;
+        ctx.lineWidth = 2 + 8 * (1 - idade);
+        ctx.strokeStyle = corDe(b, idade);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+    }
+}
+
+function desenharBrilho(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.lineTo(x + r * 0.25, y - r * 0.25);
+    ctx.lineTo(x + r, y);
+    ctx.lineTo(x + r * 0.25, y + r * 0.25);
+    ctx.lineTo(x, y + r);
+    ctx.lineTo(x - r * 0.25, y + r * 0.25);
+    ctx.lineTo(x - r, y);
+    ctx.lineTo(x - r * 0.25, y - r * 0.25);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function desenharRastro(agora) {
+    const e = estadoRastro;
+    const { ctx, config } = e;
+    if (!ctx || !config) return false;
+
+    const vida = TAMANHOS_RASTRO[config.tamanho];
+    while (e.pontos.length && agora - e.pontos[0].t > vida) e.pontos.shift();
+
+    ctx.clearRect(0, 0, e.largura, e.altura);
+    ctx.globalAlpha = 1;
+
+    if (e.pontos.length === 0) {
+        e.ultimo = null;
+        return false;
+    }
+
+    const idadeDe = (p) => Math.min(1, Math.max(0, (agora - p.t) / vida));
+
+    if (config.modelo === 'fantasma') {
+        e.pontos.forEach((p) => {
+            ctx.globalAlpha = 0.6 * (1 - idadeDe(p));
+            ctx.drawImage(e.sprite, Math.round(p.x - e.hx * ESCALA_CURSOR), Math.round(p.y - e.hy * ESCALA_CURSOR));
+        });
+    } else if (config.modelo === 'arcoiris') {
+        tracarFita(ctx, e.pontos, idadeDe, (p) => `hsl(${(p.i * 9) % 360}, 100%, 55%)`);
+    } else if (config.modelo === 'gradiente') {
+        tracarFita(ctx, e.pontos, idadeDe, (p, idade) => misturarCores(config.cor1, config.cor2, idade));
+    } else if (config.modelo === 'bolhas') {
+        e.pontos.forEach((p) => {
+            const idade = idadeDe(p);
+            const raio = 4 + 8 * idade;
+            const cx = p.x + p.dx * idade;
+            const cy = p.y - 18 * idade;
+
+            ctx.globalAlpha = 0.85 * (1 - idade);
+            const brilho = ctx.createRadialGradient(cx - raio * 0.3, cy - raio * 0.3, raio * 0.1, cx, cy, raio);
+            brilho.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+            brilho.addColorStop(0.5, corComAlpha(config.cor1, 0.35));
+            brilho.addColorStop(1, corComAlpha(config.cor1, 0.7));
+            ctx.fillStyle = brilho;
+            ctx.beginPath();
+            ctx.arc(cx, cy, raio, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        });
+    } else if (config.modelo === 'estrelas') {
+        e.pontos.forEach((p) => {
+            const idade = idadeDe(p);
+            ctx.globalAlpha = 1 - idade;
+            ctx.fillStyle = p.i % 2 === 0 ? config.cor1 : config.cor2;
+            desenharBrilho(ctx, p.x + p.dx, p.y + p.dy, 2 + 6 * (1 - idade));
+        });
+    }
+
+    ctx.globalAlpha = 1;
+    return true;
+}
+
+function desligarRastro() {
+    estadoRastro.config = null;
+    estadoRastro.pontos = [];
+    estadoRastro.ultimo = null;
+
+    if (estadoRastro.ctx) {
+        estadoRastro.ctx.clearRect(0, 0, estadoRastro.largura, estadoRastro.altura);
+    }
+}
+
+function ligarRastro(rastro, modelo, cores) {
+    garantirRastro();
+
+    estadoRastro.config = { modelo: rastro.modelo, cor1: rastro.cor1, cor2: rastro.cor2, tamanho: rastro.tamanho };
+    estadoRastro.sprite = spriteDoModelo(modelo, cores);
+    estadoRastro.hx = modelo.hx;
+    estadoRastro.hy = modelo.hy;
+}
+
+function aplicarConfigAoSite(config) {
+    if (!config) {
+        document.documentElement.classList.remove('cursor-personalizado');
+        document.documentElement.style.removeProperty('--cursor-personalizado');
+        desligarRastro();
+        return;
+    }
+
+    const modelo = MODELOS_CURSOR.find((m) => m.id === config.modelo);
+
+    document.documentElement.style.setProperty('--cursor-personalizado', cursorEmCss(modelo, config.cores));
+    document.documentElement.classList.add('cursor-personalizado');
+
+    if (config.rastro.ativo) {
+        ligarRastro(config.rastro, modelo, config.cores);
+    } else {
+        desligarRastro();
+    }
+}
+
+function carregarMouseSalvo() {
+    try {
+        const config = normalizarConfig(JSON.parse(localStorage.getItem(CHAVE_MOUSE)));
+        if (config) {
+            aplicarConfigAoSite(config);
+            return config;
+        }
+    } catch (erro) {
+        // nada salvo, ou armazenamento bloqueado: segue com o cursor padrão
+    }
+    return null;
+}
+
+function montarMouse(corpo) {
+    const salvoInicial = carregarMouseSalvo();
+    let salvoAtual = salvoInicial;
+    const base = salvoInicial || configPadrao();
+
+    let modeloId = base.modelo;
+    const coresPorModelo = {};
+    MODELOS_CURSOR.forEach((m) => { coresPorModelo[m.id] = { ...m.cores }; });
+    coresPorModelo[base.modelo] = { ...base.cores };
+    const rastro = { ...base.rastro };
+
+    const modeloAtual = () => MODELOS_CURSOR.find((m) => m.id === modeloId);
+
+    function criar(tag, classe, texto) {
+        const elemento = document.createElement(tag);
+        if (classe) elemento.className = classe;
+        if (texto) elemento.textContent = texto;
+        return elemento;
+    }
+
+    function campoDeCor(rotulo) {
+        const rotuloEl = criar('label', 'mouse-campo-cor');
+        const texto = criar('span', '', rotulo);
+        const entrada = document.createElement('input');
+        entrada.type = 'color';
+        rotuloEl.append(texto, entrada);
+        return { rotuloEl, texto, entrada };
+    }
+
+    const raiz = criar('div', 'mouse-app');
+
+    const secaoCursor = criar('div', 'mouse-secao');
+    secaoCursor.appendChild(criar('h4', 'mouse-titulo', 'Cursor'));
+    const gradeModelos = criar('div', 'mouse-modelos');
+    const miniaturas = new Map();
+
+    MODELOS_CURSOR.forEach((modelo) => {
+        const botao = criar('button', 'mouse-modelo');
+        botao.title = modelo.nome;
+        const mini = document.createElement('canvas');
+        mini.width = LADO_CURSOR;
+        mini.height = LADO_CURSOR;
+        botao.append(mini, criar('span', '', modelo.nome));
+        botao.addEventListener('click', () => {
+            modeloId = modelo.id;
+            sincronizar();
+            aplicarRascunho();
+        });
+        miniaturas.set(modelo.id, { botao, mini });
+        gradeModelos.appendChild(botao);
+    });
+
+    const camposCursor = criar('div', 'mouse-cores');
+    const botaoCoresOriginais = criar('button', '', 'Cores originais');
+    botaoCoresOriginais.addEventListener('click', () => {
+        coresPorModelo[modeloId] = { ...modeloAtual().cores };
+        sincronizar();
+        aplicarRascunho();
+    });
+
+    secaoCursor.append(gradeModelos, camposCursor, botaoCoresOriginais);
+
+    const secaoRastro = criar('div', 'mouse-secao');
+    secaoRastro.appendChild(criar('h4', 'mouse-titulo', 'Rastro'));
+
+    const linhaAtivar = criar('label', 'mouse-linha');
+    const caixaAtivar = document.createElement('input');
+    caixaAtivar.type = 'checkbox';
+    linhaAtivar.append(caixaAtivar, criar('span', '', 'Ativar rastro'));
+
+    const linhaModelo = criar('div', 'mouse-linha');
+    const seletorRastro = document.createElement('select');
+    MODELOS_RASTRO.forEach((m) => {
+        const opcao = document.createElement('option');
+        opcao.value = m.id;
+        opcao.textContent = m.nome;
+        seletorRastro.appendChild(opcao);
+    });
+    const seletorTamanho = document.createElement('select');
+    Object.entries(NOMES_TAMANHO).forEach(([valor, nome]) => {
+        const opcao = document.createElement('option');
+        opcao.value = valor;
+        opcao.textContent = nome;
+        seletorTamanho.appendChild(opcao);
+    });
+    linhaModelo.append(criar('span', '', 'Modelo:'), seletorRastro, criar('span', '', 'Tamanho:'), seletorTamanho);
+
+    const linhaCores = criar('div', 'mouse-linha');
+    const campo1 = campoDeCor('Cor 1');
+    const campo2 = campoDeCor('Cor 2');
+    linhaCores.append(campo1.rotuloEl, campo2.rotuloEl);
+
+    secaoRastro.append(linhaAtivar, linhaModelo, linhaCores);
+
+    const teste = criar('div', 'mouse-teste');
+    teste.append(criar('span', '', 'Teste no claro'), criar('span', '', 'Teste no escuro'));
+
+    const rodape = criar('div', 'mouse-linha mouse-rodape');
+    const aviso = criar('span', 'mouse-aviso');
+    const botaoRestaurar = criar('button', '', 'Restaurar padrão');
+    const botaoAplicar = criar('button', '', 'Aplicar');
+    rodape.append(aviso, botaoRestaurar, botaoAplicar);
+
+    raiz.append(secaoCursor, secaoRastro, teste, rodape);
+    corpo.appendChild(raiz);
+
+    if (window.matchMedia && !window.matchMedia('(pointer: fine)').matches) {
+        aviso.textContent = 'Este aparelho não usa mouse: o cursor e o rastro só aparecem em computadores.';
+    }
+
+    function configAtual() {
+        return normalizarConfig({
+            modelo: modeloId,
+            cores: coresPorModelo[modeloId],
+            rastro
+        });
+    }
+
+    function aplicarRascunho() {
+        aplicarConfigAoSite(configAtual());
+    }
+
+    function desenharMiniaturas() {
+        MODELOS_CURSOR.forEach((modelo) => {
+            const { botao, mini } = miniaturas.get(modelo.id);
+            const c = mini.getContext('2d');
+            c.clearRect(0, 0, LADO_CURSOR, LADO_CURSOR);
+            desenharModelo(c, modelo, coresPorModelo[modelo.id], 1);
+            botao.classList.toggle('selecionada', modelo.id === modeloId);
+        });
+    }
+
+    function montarCamposDoCursor() {
+        camposCursor.replaceChildren();
+        const modelo = modeloAtual();
+
+        Object.keys(modelo.cores).forEach((slot) => {
+            const campo = campoDeCor(modelo.rotulos[slot]);
+            campo.entrada.value = coresPorModelo[modelo.id][slot];
+            campo.entrada.addEventListener('input', () => {
+                if (!ER_COR.test(campo.entrada.value)) return;
+                coresPorModelo[modelo.id][slot] = campo.entrada.value.toLowerCase();
+                desenharMiniaturas();
+                aplicarRascunho();
+            });
+            camposCursor.appendChild(campo.rotuloEl);
+        });
+    }
+
+    function sincronizarRastro() {
+        const modelo = MODELOS_RASTRO.find((m) => m.id === rastro.modelo);
+
+        caixaAtivar.checked = rastro.ativo;
+        seletorRastro.value = rastro.modelo;
+        seletorTamanho.value = rastro.tamanho;
+        seletorRastro.disabled = !rastro.ativo;
+        seletorTamanho.disabled = !rastro.ativo;
+
+        [campo1, campo2].forEach((campo, indice) => {
+            const usa = indice < modelo.rotulos.length;
+            campo.rotuloEl.classList.toggle('escondido', !usa);
+            campo.entrada.disabled = !rastro.ativo;
+            if (usa) campo.texto.textContent = modelo.rotulos[indice];
+        });
+
+        campo1.entrada.value = rastro.cor1;
+        campo2.entrada.value = rastro.cor2;
+    }
+
+    function sincronizar() {
+        desenharMiniaturas();
+        montarCamposDoCursor();
+        sincronizarRastro();
+    }
+
+    caixaAtivar.addEventListener('change', () => {
+        rastro.ativo = caixaAtivar.checked;
+        sincronizarRastro();
+        aplicarRascunho();
+    });
+
+    seletorRastro.addEventListener('change', () => {
+        rastro.modelo = seletorRastro.value;
+        sincronizarRastro();
+        aplicarRascunho();
+    });
+
+    seletorTamanho.addEventListener('change', () => {
+        rastro.tamanho = seletorTamanho.value;
+        aplicarRascunho();
+    });
+
+    campo1.entrada.addEventListener('input', () => {
+        if (!ER_COR.test(campo1.entrada.value)) return;
+        rastro.cor1 = campo1.entrada.value.toLowerCase();
+        aplicarRascunho();
+    });
+
+    campo2.entrada.addEventListener('input', () => {
+        if (!ER_COR.test(campo2.entrada.value)) return;
+        rastro.cor2 = campo2.entrada.value.toLowerCase();
+        aplicarRascunho();
+    });
+
+    botaoAplicar.addEventListener('click', () => {
+        const config = configAtual();
+        if (!config) return;
+
+        aplicarConfigAoSite(config);
+        salvoAtual = config;
+
+        try {
+            localStorage.setItem(CHAVE_MOUSE, JSON.stringify(config));
+            aviso.textContent = 'Salvo! Vai valer nas próximas visitas também.';
+        } catch (erro) {
+            aviso.textContent = 'Aplicado, mas não foi possível salvar para a próxima visita.';
+        }
+    });
+
+    botaoRestaurar.addEventListener('click', () => {
+        const padrao = configPadrao();
+
+        modeloId = padrao.modelo;
+        MODELOS_CURSOR.forEach((m) => { coresPorModelo[m.id] = { ...m.cores }; });
+        Object.assign(rastro, padrao.rastro);
+        salvoAtual = null;
+
+        try {
+            localStorage.removeItem(CHAVE_MOUSE);
+        } catch (erro) {
+            // armazenamento bloqueado: nada a remover
+        }
+
+        aplicarConfigAoSite(null);
+        sincronizar();
+        aviso.textContent = 'Cursor e rastro padrão restaurados.';
+    });
+
+    sincronizar();
+
+    return () => {
+        aplicarConfigAoSite(salvoAtual);
+    };
+}
+
+carregarMouseSalvo();
