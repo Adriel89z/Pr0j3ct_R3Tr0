@@ -1867,6 +1867,101 @@ const MODELOS_CURSOR = [
             '.....oooooo.....',
             '................'
         ].join('')
+    },
+    {
+    id: 'peixe_azul_diagonal',
+    nome: 'Peixe Azul',
+    hx: 1, hy: 1, 
+    cores: {
+        o: '#0a0a0a', 
+        a: '#78dce8', 
+        b: '#8e9aaf', 
+        k: '#000000'  
+    },
+    rotulos: {
+        o: 'Contorno',
+        a: 'Corpo',
+        b: 'Sombra / Nadadeira',
+        k: 'Olho'
+    },
+    arte: [
+        '.oooo...........',
+        'oaaaaooo........',
+        'oakaaaaao.......',
+        'oabaaaaabbo.....',
+        '.obbaaaaaabo....',
+        '..obbaaaaaao....',
+        '.obbaaaaaaaao...',
+        'obbaaaaaaaaao...',
+        '.obbaaaaaaaao...',
+        '..obbaaaaaaooo..',
+        '...oobbaaaaoaao.',
+        '.....ooooooabbao',
+        '........oabaaao.',
+        '........oabbbo..',
+        '.........oooo...',
+        '................'
+    ].join('')
+    },
+    {
+        id: 'mao_apontando',
+        nome: 'Mão Apontando',
+        hx: 5, hy: 1, 
+        cores: { o: '#1a1a1a', a: '#ffffff', b: '#e2e8f0' },
+        rotulos: { o: 'Contorno', a: 'Luva', b: 'Sombra' },
+        arte: [
+            '....oo..........',
+            '...oaao.........',
+            '...oaao.........',
+            '...oaao.........',
+            '...oaaoooo......',
+            '...oaaoaaooo....',
+            '.oooaaoaaoaao...',
+            'oaaoaaoaaoaaoo..',
+            'oaaoaaaaaaaabo..',
+            '.oaaaaaaaaaabo..',
+            '.oaaaaaaaaabbo..',
+            '..oaaaaaaabbbo..',
+            '..oaaaaaabbbbo..',
+            '...obbbbbbbbo...',
+            '...oooooooooo...',
+            '................'
+        ].join('')
+    },
+    {
+    id: 'diamante',
+    nome: 'Diamante',
+    hx: 8, hy: 13, 
+    cores: {
+        o: '#1a202c',
+        a: '#38bdf8', 
+        b: '#0284c7', 
+        w: '#e0f2fe' 
+    },
+    rotulos: {
+        o: 'Contorno',
+        a: 'Corpo',
+        b: 'Sombra',
+        w: 'Brilho'
+    },
+    arte: [
+        '................',
+        '....oooooooo....',
+        '...owwaaaabbo...',
+        '..owwwaaaabbbo..',
+        '.owwwaaaaabbbbo.',
+        'oooooooooooooooo',
+        '.oowwaaaaabbboo.',
+        '..oowwaaaabbbo..',
+        '...oowwaaabbbo..',
+        '....oowwaabbo...',
+        '.....oowabbo....',
+        '......owabo.....',
+        '.......obo......',
+        '........o.......',
+        '................',
+        '................'
+    ].join('')
     }
 ];
 
