@@ -1962,6 +1962,109 @@ const MODELOS_CURSOR = [
         '................',
         '................'
     ].join('')
+    },
+        {
+        id: 'lapis',
+        nome: 'Lápis',
+        hx: 1, hy: 14, // Ponta do grafite no canto inferior esquerdo
+        cores: { 
+            o: '#1a1a1a', 
+            a: '#f472b6', 
+            b: '#facc15', 
+            c: '#fde68a', 
+            d: '#475569' 
+        },
+        rotulos: { 
+            o: 'Contorno', 
+            a: 'Borracha', 
+            b: 'Corpo', 
+            c: 'Madeira', 
+            d: 'Grafite' 
+        },
+        arte: [
+            '..........ooo...',
+            '.........oaaao..',
+            '........oaaaaao.',
+            '.......oaaaaaoo.',
+            '......obbbbbo...',
+            '.....obbbbbbo...',
+            '....obbbbbbbo...',
+            '...obbbbbbbo....',
+            '..obbbbbbbo.....',
+            '.occccccbo......',
+            '.occcccbo.......',
+            '.occccbo........',
+            '.odddoo.........',
+            '.oddo...........',
+            '.oo.............',
+            '................'
+        ].join('')
+    },
+    {
+        id: 'sino',
+        nome: 'Sino',
+        hx: 7, hy: 0, // Topo central do sino
+        cores: { 
+            o: '#1a1a1a', 
+            a: '#facc15', 
+            b: '#ca8a04' 
+        },
+        rotulos: { 
+            o: 'Contorno', 
+            a: 'Ouro', 
+            b: 'Sombra' 
+        },
+        arte: [
+            '.......oo.......',
+            '......oaaao.....',
+            '.....oaaaaao....',
+            '....oaaaaaaao...',
+            '....oaaaaaaao...',
+            '...oaaaaaaaaao..',
+            '...oaaaaaaaabo..',
+            '...oaaaaaaaabo..',
+            '..oaaaaaaaaabbo.',
+            '..oaaaaaaaaabbo.',
+            '.oaaaaaaaaaabbbo',
+            '.obbbbbbbbbbbbbo',
+            '..ooooooooooooo.',
+            '......oao.......',
+            '.......o........',
+            '................'
+        ].join('')
+    },
+        {
+        id: 'nota_musical',
+        nome: 'Nota Musical',
+        hx: 7, hy: 1, // Topo da haste superior para facilitar o clique
+        cores: { 
+            o: '#1a1a1a', 
+            a: '#ffffff', 
+            b: '#e2e8f0' 
+        },
+        rotulos: { 
+            o: 'Contorno', 
+            a: 'Nota', 
+            b: 'Sombra' 
+        },
+        arte: [
+            '.......oooooo...',
+            '.....ooooooooo..',
+            '....oaaaaaaaaao.',
+            '....oaaaaaaaaao.',
+            '....oaooooooao..',
+            '....oao.....oao.',
+            '....oao.....oao.',
+            '....oao....ooao.',
+            '..oooao...oaaao.',
+            '.oaaaao..oaaaao.',
+            'oaaaaao..oaaaao.',
+            'oaaaaao..oaaabo.',
+            'oaaaabo...obbbo.',
+            '.obbbo.....ooo..',
+            '..ooo...........',
+            '................'
+        ].join('')
     }
 ];
 
