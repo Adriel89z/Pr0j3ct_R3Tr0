@@ -1846,29 +1846,6 @@ const MODELOS_CURSOR = [
         ].join('')
     },
     {
-        id: 'cogumelo', nome: 'Cogumelo', hx: 8, hy: 8,
-        cores: { o: '#3a1a1a', a: '#e02020', b: '#f5e6c8' },
-        rotulos: { o: 'Contorno', a: 'Chapéu', b: 'Caule' },
-        arte: [
-            '................',
-            '......oooo......',
-            '....ooaaaaoo....',
-            '...oaaaaawwao...',
-            '..oaaaaaawwaao..',
-            '.oaawwaaaaaaaao.',
-            '.oaawwaaaaawwao.',
-            'oaaaaaaaaaawwaao',
-            '.oooobbbbbboooo.',
-            '....obbbbbbo....',
-            '....obbbbbbo....',
-            '....obkbbkbo....',
-            '....obbbbbbo....',
-            '....obbbbbbo....',
-            '.....oooooo.....',
-            '................'
-        ].join('')
-    },
-    {
     id: 'peixe_azul_diagonal',
     nome: 'Peixe Azul',
     hx: 1, hy: 1, 
@@ -1966,7 +1943,7 @@ const MODELOS_CURSOR = [
         {
         id: 'lapis',
         nome: 'Lápis',
-        hx: 1, hy: 14, // Ponta do grafite no canto inferior esquerdo
+        hx: 1, hy: 14, 
         cores: { 
             o: '#1a1a1a', 
             a: '#f472b6', 
@@ -2003,7 +1980,7 @@ const MODELOS_CURSOR = [
     {
         id: 'sino',
         nome: 'Sino',
-        hx: 7, hy: 0, // Topo central do sino
+        hx: 7, hy: 0, 
         cores: { 
             o: '#1a1a1a', 
             a: '#facc15', 
@@ -2036,7 +2013,7 @@ const MODELOS_CURSOR = [
         {
         id: 'nota_musical',
         nome: 'Nota Musical',
-        hx: 7, hy: 1, // Topo da haste superior para facilitar o clique
+        hx: 7, hy: 1,
         cores: { 
             o: '#1a1a1a', 
             a: '#ffffff', 
@@ -2065,6 +2042,139 @@ const MODELOS_CURSOR = [
             '..ooo...........',
             '................'
         ].join('')
+    },
+    {
+        id: 'mira',
+        nome: 'Mira',
+        hx: 8, hy: 8,
+        cores: {
+            o: '#171717',
+            b: '#e63946'
+        },
+        rotulos: {
+            o: 'Contorno',
+            a: 'Centro',
+            b: 'Mira'
+        },
+        arte: [
+            '................',
+            '.......oo.......',
+            '.......oo.......',
+            '.......oo.......',
+            '....oo....oo....',
+            '...o........o...',
+            '..o..........o..',
+            'ooo....bb....ooo',
+            'ooo....bb....ooo',
+            '..o..........o..',
+            '...o........o...',
+            '....oo....oo....',
+            '.......oo.......',
+            '.......oo.......',
+            '.......oo.......',
+            '................'
+        ].join('')
+    },
+    {
+    id: 'foguete',
+    nome: 'Foguete',
+    hx: 2, hy: 1,
+    cores: {
+        n: '#0d0c4e',
+        b: '#3a70e9',
+        r: '#c9291f',
+        m: '#e9f0f1'
+    },
+    rotulos: {
+        n: 'Contorno',
+        b: 'Azul',
+        r: 'Vermelho',
+        m: 'Branco'
+    },
+    arte: [
+        'nnnnn...........',
+        'nbmmbn..........',
+        'nbbbn...........',
+        'nbbnmn..........',
+        'nbnrmrn.........',
+        '.n.nmrmn........',
+        '....nrmrn.......',
+        '.....nmrmn......',
+        '......nrmrn.....',
+        '.......nmnn.....',
+        '........n..n....',
+        '............n...',
+        '.............n..',
+        '................',
+        '................',
+        '................'
+    ].join('')
+    },
+    {
+    id: 'cogumelo_rosa',
+    nome: 'Cogumelo Rosa',
+    hx: 8, hy: 1,
+    cores: {
+        o: '#2e2447',
+        a: '#ff5c8f',
+        m: '#ffffff',
+        b: '#fff2b2'
+    },
+    rotulos: {
+        o: 'Contorno',
+        a: 'Chapéu Rosa',
+        m: 'Mancha',
+        b: 'Rosto'
+    },
+    arte: [
+        '....oooooooo....',
+        '..oommaaaammoo..',
+        '.ommmmaaaammmmo.',
+        'ommmmaaaaaammmmo',
+        'ommaaaaaaaaaammo',
+        'oaaaaammmmaaaaao',
+        'oaaaammmmmmaaaao',
+        '.oooooooooooooo.',
+        '...obbbbbbbbo...',
+        '...obobbbbobo...',
+        '...obobbbbobo...',
+        '...obbbbbbbbo...',
+        '...obbbbbbbbo...',
+        '....oooooooo....',
+        '................',
+        '................'
+    ].join('')
+    },
+    {
+    id: 'interrogacao_roxa',
+    nome: 'Interrogação Roxa',
+    hx: 8, hy: 8,
+    cores: {
+        o: '#2e2447',
+        a: '#b19cfe'
+    },
+    rotulos: {
+        o: 'Roxo Escuro',
+        a: 'Lilás'
+    },
+    arte: [
+        '................',
+        '......ooooa.....',
+        '.....ooooooa....',
+        '....oooa.oooa...',
+        '....ooa...ooa...',
+        '....ooa...ooa...',
+        '..........ooa...',
+        '.........ooa....',
+        '........oooa....',
+        '.......oooa.....',
+        '.......ooa......',
+        '.......ooa......',
+        '................',
+        '.......ooa......',
+        '.......ooa......',
+        '................'
+    ].join('')
     }
 ];
 
