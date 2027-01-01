@@ -2010,38 +2010,38 @@ const MODELOS_CURSOR = [
             '................'
         ].join('')
     },
-        {
-        id: 'nota_musical',
-        nome: 'Nota Musical',
-        hx: 7, hy: 1,
-        cores: { 
-            o: '#1a1a1a', 
-            a: '#ffffff', 
-            b: '#e2e8f0' 
-        },
-        rotulos: { 
-            o: 'Contorno', 
-            a: 'Nota', 
-            b: 'Sombra' 
-        },
-        arte: [
-            '.......oooooo...',
-            '.....ooooooooo..',
-            '....oaaaaaaaaao.',
-            '....oaaaaaaaaao.',
-            '....oaooooooao..',
-            '....oao.....oao.',
-            '....oao.....oao.',
-            '....oao....ooao.',
-            '..oooao...oaaao.',
-            '.oaaaao..oaaaao.',
-            'oaaaaao..oaaaao.',
-            'oaaaaao..oaaabo.',
-            'oaaaabo...obbbo.',
-            '.obbbo.....ooo..',
-            '..ooo...........',
-            '................'
-        ].join('')
+    {
+    id: 'letra_q',
+    nome: 'Letra Q',
+    hx: 8, hy: 8,
+    cores: {
+        n: '#2e2447',
+        z: '#ffffff',
+        p: '#d3cde6'
+    },
+    rotulos: {
+        n: 'Contorno Roxo',
+        z: 'Branco',
+        p: 'Lilás'
+    },
+    arte: [
+        '................',
+        '......nnnnnnnn..',
+        '.....nzzzzzzzzn.',
+        '.....nzzzzzzzzn.',
+        '.....nznnnnnnzn.',
+        '.....nzn....nzn.',
+        '.....nzn....nzn.',
+        '.....nzn....nzn.',
+        '.....nzn..nnnzn.',
+        '...nnnzn.nzzzpn.',
+        '..nzzzznnzzzppn.',
+        '.nzzzzpnnppppn..',
+        '.nzzzppn.nnnn...',
+        '..npppn.........',
+        '...nnn..........',
+        '................'
+    ].join('')
     },
     {
         id: 'mira',
@@ -2174,6 +2174,39 @@ const MODELOS_CURSOR = [
         '.......ooa......',
         '.......ooa......',
         '................'
+    ].join('')
+    },
+    {
+    id: 'hollow knight',
+    nome: 'Knight',
+    hx: 8, hy: 8,
+    cores: {
+        n: '#1a1c2b',
+        z: '#ffffff',
+        p: '#6b5f8a'
+    },
+    rotulos: {
+        n: 'Contorno',
+        z: 'Branco',
+        p: 'Sombra Roxa'
+    },
+    arte: [
+        '.nn..........nn.',
+        'nznn........nnzn',
+        'nzzn........nzzn',
+        'nzzn........nzzn',
+        'nzzn........nzzn',
+        'nzzn.nnnnnn.nzzn',
+        'nzznnzzzzzznnzzn',
+        'nzzzzzzzzzzzzzzn',
+        'nzznnnzzzznnnzzn',
+        'nzznnnnzznnnnzzn',
+        'nznnnnnzznnnnnzn',
+        'nznnnnnzznnnnnzn',
+        'nznnnnnzznnnnnzn',
+        '.nznnnzzzznnnzn.',
+        '.nzzzzzzzzzzzzn.',
+        '..nppppppppppn..'
     ].join('')
     }
 ];
